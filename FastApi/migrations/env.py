@@ -6,33 +6,20 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-
-# Make sure the app package is importable when running alembic from FastApi/
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# this is the Alembic Config object, which provides
-# access to the values within the .ini file in use.
 config = context.config
 
-# Interpret the config file for Python logging.
-# This line sets up loggers basically.
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Pull DATABASE_URL from the .env file and override the placeholder in alembic.ini
 from app.core.config import settings
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 
-# Import Base and all models so Alembic can see the metadata for autogenerate
 from app.db.base import Base
-import app.models  # noqa: F401 — registers all models onto Base.metadata
+import app.models 
 
 target_metadata = Base.metadata
-
-# other values from the config, defined by the needs of env.py,
-# can be acquired:
-# my_important_option = config.get_main_option("my_important_option")
-# ... etc.
 
 
 def run_migrations_offline() -> None:
