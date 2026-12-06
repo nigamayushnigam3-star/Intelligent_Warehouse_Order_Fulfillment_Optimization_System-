@@ -12,26 +12,34 @@ export const routes: Routes = [
         redirectTo: 'dashboard',
         pathMatch: 'full'
       },
+
+      
       {
         path: 'dashboard',
         loadComponent: () =>
           import('./features/dashboard/dashboard').then(m => m.Dashboard)
       },
+
+
       {
         path: 'inventory',
         loadComponent: () =>
           import('./features/inventory/inventory').then(m => m.Inventory)
       },
+
+
       {
         path: 'orders',
         loadComponent: () =>
           import('./features/orders/orders').then(m => m.Orders)
       },
+
       {
         path: 'fulfillment',
         loadComponent: () =>
           import('./features/fulfillment/fulfillment').then(m => m.Fulfillment)
       }
+
     ]
   }
 ];
