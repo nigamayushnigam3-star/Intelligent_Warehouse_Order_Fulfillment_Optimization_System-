@@ -47,7 +47,9 @@ export class InventoryService {
 
   update(updatedItem: InventoryItem): void {
     this.inventory = this.inventory.map(item =>
-      item.inventory_id === updatedItem.inventory_id ? updatedItem : item
+      item.inventory_id === updatedItem.inventory_id
+        ? updatedItem
+        : item
     );
   }
 
