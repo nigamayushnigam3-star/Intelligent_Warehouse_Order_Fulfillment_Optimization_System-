@@ -39,7 +39,6 @@ export const routes: Routes = [
     component: DashboardComponent,
     canActivate: [authGuard],
     children: [
-<<<<<<< HEAD
       { path: '', redirectTo: 'admin-home', pathMatch: 'full' },
       { path: 'admin-home', component: AdminHomeComponent },
       { path: 'customer-home', component: CustomerHomeComponent },
@@ -48,18 +47,7 @@ export const routes: Routes = [
       { path: 'fulfillment-home', component: FulfillmentHomeComponent },
       { path: 'warehouses', component: PlaceholderComponent },
       { path: 'products', component: PlaceholderComponent },
-=======
-      {
-        path: '',
-        redirectTo: 'dashboard',
-        pathMatch: 'full'
-      },
-      {
-        path: 'dashboard',
-        loadComponent: () =>
-          import('./features/dashboard/dashboard').then(m => m.Dashboard)
-      },
->>>>>>> c907e04 (Auto-sync: file changes)
+      { path: 'staff', component: StaffComponent },
       {
         path: 'inventory',
         loadComponent: () =>
@@ -74,12 +62,7 @@ export const routes: Routes = [
         path: 'fulfillment',
         loadComponent: () =>
           import('./features/fulfillment/fulfillment').then(m => m.Fulfillment)
-<<<<<<< HEAD
-      },
-      { path: 'staff', component: StaffComponent }
-=======
       }
->>>>>>> c907e04 (Auto-sync: file changes)
     ]
   },
   {

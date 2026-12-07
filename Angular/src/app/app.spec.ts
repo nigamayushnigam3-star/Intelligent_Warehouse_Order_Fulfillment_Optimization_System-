@@ -13,19 +13,6 @@ describe('App', () => {
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(App);
-<<<<<<< HEAD
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    
-expect(compiled.querySelector('h1')?.textContent).toContain('Hello, warehouse_frontend');
-=======
     expect(fixture.componentInstance).toBeTruthy();
->>>>>>> c907e04 (Auto-sync: file changes)
   });
 });
