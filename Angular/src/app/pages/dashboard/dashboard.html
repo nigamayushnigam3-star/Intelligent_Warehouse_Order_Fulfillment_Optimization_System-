@@ -1,0 +1,68 @@
+<!-- DASHBOARD SHELL -->
+<div class="app-layout">
+
+  <!-- ===== TOPBAR ===== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a [routerLink]="homeRoute" class="topbar-logo">
+        <span>🏭</span>
+        <span class="topbar-brand">WareFlow</span>
+      </a>
+    </div>
+
+    <div class="topbar-right">
+      <!-- User Info -->
+      <div class="user-info">
+        <div class="user-avatar">
+          {{ userName.charAt(0).toUpperCase() }}
+        </div>
+        <div class="user-details">
+          <span class="user-name">{{ userName }}</span>
+          <span class="user-role">{{ userRoles[0] }}</span>
+        </div>
+      </div>
+
+      <!-- Logout -->
+      <button class="logout-btn" (click)="onLogout()">
+        🚪 Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== BODY ===== -->
+  <div class="app-body">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+
+      <!-- Role Badge -->
+      <div class="sidebar-role">
+        <span class="role-chip" *ngFor="let r of userRoles">{{ r }}</span>
+      </div>
+
+      <!-- Nav Items -->
+      <nav>
+        <ul class="nav-list">
+          <li *ngFor="let item of visibleNavItems">
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              class="nav-link"
+            >
+              <span class="nav-icon">{{ item.icon }}</span>
+              <span class="nav-label">{{ item.label }}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+      <router-outlet />
+    </main>
+
+  </div>
+
+</div>

@@ -1,0 +1,182 @@
+/* =============================================
+   DASHBOARD SHELL STYLES — Amber/Dark Theme
+   ============================================= */
+
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--dark-900);
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--dark-800);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+  padding: 0 24px;
+  height: 62px;
+  flex-shrink: 0;
+  z-index: 100;
+}
+
+.topbar-left { display: flex; align-items: center; }
+
+.topbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-white);
+}
+
+.topbar-logo span:first-child { font-size: 24px; }
+
+.topbar-brand { color: var(--amber); letter-spacing: 1px; }
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* User Info */
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--amber-dark), var(--amber));
+  color: var(--dark-900);
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-white);
+}
+
+.user-role {
+  font-size: 11px;
+  color: var(--amber);
+  font-weight: 500;
+}
+
+/* Logout */
+.logout-btn {
+  background: rgba(239, 68, 68, 0.1);
+  color: #FCA5A5;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.logout-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #FEE2E2;
+}
+
+/* ===== BODY ===== */
+.app-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 230px;
+  background: var(--dark-800);
+  border-right: 1px solid rgba(245, 158, 11, 0.1);
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 16px 0 24px;
+}
+
+/* Role badge */
+.sidebar-role {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid var(--dark-700);
+  margin-bottom: 8px;
+}
+
+.role-chip {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+/* Nav list */
+.nav-list {
+  list-style: none;
+  padding: 4px 8px;
+  margin: 0;
+}
+
+.nav-list li { margin-bottom: 2px; }
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav-link:hover {
+  background: var(--dark-700);
+  color: var(--text-white);
+}
+
+.nav-link.active {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--amber);
+  font-weight: 700;
+  border-left: 3px solid var(--amber);
+  padding-left: 9px;
+}
+
+.nav-icon  { font-size: 17px; }
+.nav-label { letter-spacing: 0.2px; }
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--dark-900);
+  padding: 28px 32px;
+}
