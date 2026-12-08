@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # Angular
+=======
+# WarehouseFrontend
+>>>>>>> 9e0382b (Auto-sync: file changes)
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
