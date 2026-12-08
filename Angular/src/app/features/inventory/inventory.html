@@ -1,5 +1,9 @@
+<<<<<<< HEAD
 <div class="inventory-page">
+=======
+>>>>>>> c907e04 (Auto-sync: file changes)
 
+<div class="inventory-page">
   <div class="page-heading">
     <div>
       <h1>Inventory Management</h1>
@@ -12,7 +16,6 @@
   </div>
 
   <div class="summary-grid">
-
     <div class="summary-card">
       <span>Total Products</span>
       <h2>{{ totalProducts }}</h2>
@@ -27,84 +30,49 @@
       <span>Reserved Stock</span>
       <h2>{{ totalReserved }}</h2>
     </div>
-
   </div>
 
   <div class="form-card" *ngIf="formVisible">
-
     <h2>{{ isEditing ? 'Edit Inventory' : 'Add Inventory' }}</h2>
 
     <form #inventoryForm="ngForm" (ngSubmit)="saveInventory()">
-
       <div class="form-grid">
-
         <div class="form-group">
           <label>Product Name</label>
-          <input
-            type="text"
-            name="product_name"
-            [(ngModel)]="formData.product_name"
-            placeholder="Enter product name"
-            required
-          />
+          <input type="text" name="product_name" [(ngModel)]="formData.product_name" placeholder="Enter product name" required />
         </div>
 
         <div class="form-group">
           <label>Warehouse</label>
-          <input
-            type="text"
-            name="warehouse_name"
-            [(ngModel)]="formData.warehouse_name"
-            placeholder="Enter warehouse name"
-            required
-          />
+          <input type="text" name="warehouse_name" [(ngModel)]="formData.warehouse_name" placeholder="Enter warehouse name" required />
         </div>
 
         <div class="form-group">
           <label>Available Quantity</label>
-          <input
-            type="number"
-            name="available_quantity"
-            [(ngModel)]="formData.available_quantity"
-            min="0"
-            required
-          />
+          <input type="number" name="available_quantity" [(ngModel)]="formData.available_quantity" min="0" required />
         </div>
 
         <div class="form-group">
           <label>Reserved Quantity</label>
-          <input
-            type="number"
-            name="reserved_quantity"
-            [(ngModel)]="formData.reserved_quantity"
-            min="0"
-            required
-          />
+          <input type="number" name="reserved_quantity" [(ngModel)]="formData.reserved_quantity" min="0" required />
         </div>
-
       </div>
 
       <div class="form-actions">
-        <button type="button" class="cancel-button" (click)="closeForm()">
-          Cancel
-        </button>
+        <button type="button" class="cancel-button" (click)="closeForm()">Cancel</button>
 
         <button type="submit" class="save-button" [disabled]="inventoryForm.invalid">
           {{ isEditing ? 'Update Inventory' : 'Save Inventory' }}
         </button>
       </div>
-
     </form>
-
   </div>
 
   <div class="table-card">
-
     <h2>Inventory List</h2>
 
     <div class="table-wrapper">
       <table>
-
         <thead>
           <tr>
             <th>Inventory ID</th>
@@ -118,9 +86,7 @@
         </thead>
 
         <tbody>
-
           <tr *ngFor="let item of inventoryItems">
-
             <td>#{{ item.inventory_id }}</td>
             <td>{{ item.product_name }}</td>
             <td>{{ item.warehouse_name }}</td>
@@ -129,28 +95,21 @@
             <td>{{ item.available_quantity + item.reserved_quantity }}</td>
 
             <td class="actions">
-              <button class="edit-button" (click)="openEditForm(item)">
-                Edit
-              </button>
-
-              <button class="delete-button" (click)="deleteInventory(item.inventory_id)">
-                Delete
-              </button>
+              <button class="edit-button" (click)="openEditForm(item)">Edit</button>
+              <button class="delete-button" (click)="deleteInventory(item.inventory_id)">Delete</button>
             </td>
-
           </tr>
 
           <tr *ngIf="inventoryItems.length === 0">
-            <td colspan="7" class="empty-message">
-              No inventory records found.
-            </td>
+            <td colspan="7" class="empty-message">No inventory records found.</td>
           </tr>
-
         </tbody>
-
       </table>
     </div>
-
   </div>
+<<<<<<< HEAD
 
 </div>
+=======
+</div>
+>>>>>>> c907e04 (Auto-sync: file changes)
