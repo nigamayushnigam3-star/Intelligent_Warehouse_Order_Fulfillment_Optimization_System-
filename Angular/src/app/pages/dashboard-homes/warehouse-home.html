@@ -1,0 +1,36 @@
+<!-- WAREHOUSE MANAGER DASHBOARD HOME -->
+<div class="dash-home">
+
+  <div class="welcome-row">
+    <div>
+      <h1>👋 Welcome, {{ userName }}!</h1>
+      <p class="welcome-sub">Manage your warehouses, inventory and incoming orders.</p>
+    </div>
+    <a routerLink="/dashboard/inventory" class="btn-primary quick-btn">
+      📊 Check Inventory
+    </a>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card" *ngFor="let s of stats" [class]="'stat-card ' + s.color">
+      <div class="stat-icon">{{ s.icon }}</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ s.value }}</div>
+        <div class="stat-label">{{ s.label }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Quick Actions</div>
+  <div class="actions-grid">
+    <a [routerLink]="a.route" class="action-card" *ngFor="let a of quickActions">
+      <div class="action-icon">{{ a.icon }}</div>
+      <div class="action-info">
+        <div class="action-label">{{ a.label }}</div>
+        <div class="action-desc">{{ a.desc }}</div>
+      </div>
+      <span class="action-arrow">→</span>
+    </a>
+  </div>
+
+</div>

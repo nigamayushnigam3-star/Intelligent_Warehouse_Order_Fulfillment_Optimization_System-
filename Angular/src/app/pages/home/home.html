@@ -1,0 +1,40 @@
+<!-- HOME / WELCOME PAGE -->
+<div class="home-page">
+
+  <div class="welcome-card">
+    <h1>👋 Welcome, {{ userName }}!</h1>
+    <p class="subtitle">You are logged in as:</p>
+    <div class="roles">
+      <span class="role-chip" *ngFor="let role of userRoles">{{ role }}</span>
+    </div>
+    <p class="info-text">
+      Use the sidebar on the left to navigate to different sections.
+      Only sections relevant to your role are visible.
+    </p>
+  </div>
+
+  <!-- Placeholder cards — future mein real data aayega -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-icon">🏭</span>
+      <span class="stat-label">Warehouses</span>
+      <span class="stat-value">—</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">📦</span>
+      <span class="stat-label">Products</span>
+      <span class="stat-value">—</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">🛒</span>
+      <span class="stat-label">Orders</span>
+      <span class="stat-value">—</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">👥</span>
+      <span class="stat-label">Staff</span>
+      <span class="stat-value">—</span>
+    </div>
+  </div>
+
+</div>

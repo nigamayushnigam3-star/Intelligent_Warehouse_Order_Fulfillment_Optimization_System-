@@ -1,0 +1,218 @@
+<!-- =============================================
+     LANDING PAGE
+     ============================================= -->
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" (click)="closeDropdown()">
+  <div class="nav-container">
+
+    <!-- Logo -->
+    <a class="nav-logo" routerLink="/">
+      <span class="logo-icon">🏭</span>
+      <span class="logo-text">WareFlow</span>
+    </a>
+
+    <!-- Nav Links -->
+    <div class="nav-links">
+
+      <!-- Register Dropdown -->
+      <div class="dropdown-wrapper" (click)="$event.stopPropagation()">
+        <button class="btn-outline" (click)="toggleRegisterDropdown()">
+          Register
+          <span class="dropdown-arrow" [class.rotated]="isRegisterDropdownOpen">▼</span>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div class="dropdown-menu" *ngIf="isRegisterDropdownOpen">
+          <a routerLink="/register/admin" class="dropdown-item" (click)="closeDropdown()">
+            <span class="dropdown-icon">🏢</span>
+            <div>
+              <div class="dropdown-title">Register as Admin</div>
+              <div class="dropdown-sub">Create your organization</div>
+            </div>
+          </a>
+          <a routerLink="/register/customer" class="dropdown-item" (click)="closeDropdown()">
+            <span class="dropdown-icon">👤</span>
+            <div>
+              <div class="dropdown-title">Register as Customer</div>
+              <div class="dropdown-sub">Start placing orders</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Login Button -->
+      <a routerLink="/login" class="btn-primary">Login</a>
+
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO SECTION ===== -->
+<section class="hero">
+  <div class="hero-content">
+
+    <div class="hero-badge">🚀 Intelligent Warehouse System</div>
+
+    <h1 class="hero-title">
+      Smart Warehouse.<br/>
+      Faster Orders.<br/>
+      <span class="highlight">Zero Chaos.</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      A complete warehouse management platform with real-time inventory tracking,
+      intelligent order fulfillment, route optimization and role-based access for your entire team.
+    </p>
+
+    <div class="hero-buttons">
+      <a routerLink="/register/admin" class="btn-primary btn-large">
+        Get Started Free →
+      </a>
+      <a routerLink="/login" class="btn-outline btn-large">
+        Sign In
+      </a>
+    </div>
+
+    <!-- Hero Stats -->
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">5+</span>
+        <span class="stat-label">User Roles</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-num">∞</span>
+        <span class="stat-label">Warehouses</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-num">24/7</span>
+        <span class="stat-label">Real-time Tracking</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Hero Visual -->
+  <div class="hero-visual">
+    <div class="visual-card main-card">
+      <div class="card-header">
+        <span class="card-dot green"></span>
+        <span class="card-dot yellow"></span>
+        <span class="card-dot red"></span>
+        <span class="card-title">Live Dashboard</span>
+      </div>
+      <div class="card-stats">
+        <div class="mini-stat">
+          <span class="mini-icon">📦</span>
+          <div>
+            <div class="mini-num">1,284</div>
+            <div class="mini-lbl">Products</div>
+          </div>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-icon">🛒</span>
+          <div>
+            <div class="mini-num">342</div>
+            <div class="mini-lbl">Orders Today</div>
+          </div>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-icon">🏭</span>
+          <div>
+            <div class="mini-num">8</div>
+            <div class="mini-lbl">Warehouses</div>
+          </div>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-icon">✅</span>
+          <div>
+            <div class="mini-num">98%</div>
+            <div class="mini-lbl">Fulfillment Rate</div>
+          </div>
+        </div>
+      </div>
+      <!-- Fake progress bars -->
+      <div class="progress-section">
+        <div class="progress-label">
+          <span>Inventory Level</span><span class="amber-text">78%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:78%"></div></div>
+        <div class="progress-label">
+          <span>Orders Fulfilled</span><span class="amber-text">92%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:92%"></div></div>
+      </div>
+    </div>
+
+    <!-- Floating badges -->
+    <div class="float-badge badge-1">📊 Real-time sync</div>
+    <div class="float-badge badge-2">🔒 Role-secured</div>
+    <div class="float-badge badge-3">⚡ Instant alerts</div>
+  </div>
+
+</section>
+
+<!-- ===== FEATURES SECTION ===== -->
+<section class="features">
+  <div class="section-container">
+    <div class="section-label">FEATURES</div>
+    <h2 class="section-title">Everything your warehouse needs</h2>
+    <p class="section-sub">From inventory to delivery — one platform handles it all.</p>
+
+    <div class="features-grid">
+      <div class="feature-card" *ngFor="let f of features">
+        <div class="feature-icon">{{ f.icon }}</div>
+        <h3>{{ f.title }}</h3>
+        <p>{{ f.desc }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="how-it-works">
+  <div class="section-container">
+    <div class="section-label">HOW IT WORKS</div>
+    <h2 class="section-title">Up and running in 3 steps</h2>
+
+    <div class="steps-row">
+      <div class="step-card" *ngFor="let s of steps">
+        <div class="step-number">{{ s.number }}</div>
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.desc }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA SECTION ===== -->
+<section class="cta-section">
+  <div class="cta-content">
+    <h2>Ready to transform your warehouse?</h2>
+    <p>Register your organization today and get your team onboarded in minutes.</p>
+    <a routerLink="/register/admin" class="btn-primary btn-large">
+      Start Now — It's Free →
+    </a>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-brand">
+      <span class="logo-icon">🏭</span>
+      <span class="logo-text">WareFlow</span>
+    </div>
+    <p class="footer-text">
+      Intelligent Warehouse & Order Fulfillment Optimization System
+    </p>
+    <div class="footer-links">
+      <a routerLink="/login">Login</a>
+      <a routerLink="/register/admin">Register as Admin</a>
+      <a routerLink="/register/customer">Register as Customer</a>
+    </div>
+    <p class="footer-copy">© 2026 WareFlow. All rights reserved.</p>
+  </div>
+</footer>

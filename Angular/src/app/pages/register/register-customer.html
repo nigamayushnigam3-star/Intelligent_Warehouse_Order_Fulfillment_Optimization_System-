@@ -1,0 +1,70 @@
+<!-- CUSTOMER REGISTER PAGE -->
+<div class="auth-wrapper">
+
+  <!-- Left Panel -->
+  <div class="auth-left">
+    <a routerLink="/" class="back-logo">
+      <span>🏭</span>
+      <span class="logo-text">WareFlow</span>
+    </a>
+    <div class="auth-left-content">
+      <h2>Shop smarter, track better</h2>
+      <p>Create a customer account to place orders and track their fulfillment in real time.</p>
+      <ul class="auth-perks">
+        <li>✅ Place orders instantly</li>
+        <li>✅ Real-time order tracking</li>
+        <li>✅ View order history</li>
+        <li>✅ Get delivery updates</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Right Panel — Form -->
+  <div class="auth-right">
+    <div class="auth-card">
+
+      <div class="auth-header">
+        <div class="auth-icon">👤</div>
+        <h1>Register as Customer</h1>
+        <p>Create your customer account</p>
+      </div>
+
+      <form (ngSubmit)="onRegister()">
+
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" [(ngModel)]="name" name="name" placeholder="Enter your full name" />
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" [(ngModel)]="email" name="email" placeholder="Enter your email" />
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" [(ngModel)]="password" name="password" placeholder="Min. 8 characters" />
+        </div>
+
+        <div class="error-box" *ngIf="errorMessage">⚠️ {{ errorMessage }}</div>
+        <div class="success-box" *ngIf="successMessage">✅ {{ successMessage }}</div>
+
+        <button type="submit" class="btn-primary submit-btn" [disabled]="isLoading">
+          {{ isLoading ? 'Registering...' : 'Create Customer Account' }}
+        </button>
+
+      </form>
+
+      <p class="auth-footer-text">
+        Already have an account?
+        <a routerLink="/login" class="auth-link">Sign in</a>
+      </p>
+      <p class="auth-footer-text">
+        Register as Admin?
+        <a routerLink="/register/admin" class="auth-link">Click here</a>
+      </p>
+
+    </div>
+  </div>
+
+</div>

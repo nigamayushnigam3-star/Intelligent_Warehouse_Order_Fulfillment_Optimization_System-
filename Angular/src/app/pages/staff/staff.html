@@ -1,0 +1,97 @@
+<!-- =============================================
+     STAFF MANAGEMENT PAGE
+     ============================================= -->
+<div class="staff-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>👥 Staff Management</h1>
+      <p class="page-sub">Create accounts for your warehouse team members.</p>
+    </div>
+  </div>
+
+  <!-- Tab Buttons -->
+  <div class="tabs">
+    <button
+      *ngFor="let tab of tabs; let i = index"
+      class="tab-btn"
+      [class.active]="activeTab === i"
+      (click)="setTab(i)"
+    >
+      <span>{{ tab.icon }}</span>
+      <span>{{ tab.label }}</span>
+    </button>
+  </div>
+
+  <!-- Active Tab Content -->
+  <div class="tab-content" *ngFor="let tab of tabs; let i = index">
+    <div *ngIf="activeTab === i" class="form-panel">
+
+      <!-- Role Info Card -->
+      <div class="role-info-card">
+        <span class="role-icon">{{ tab.icon }}</span>
+        <div>
+          <div class="role-title">{{ tab.role }}</div>
+          <div class="role-desc">{{ tab.description }}</div>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <form (ngSubmit)="onSubmit(tab)" class="staff-form">
+
+        <div class="form-row">
+          <!-- Full Name -->
+          <div class="form-group">
+            <label>Full Name</label>
+            <input
+              type="text"
+              [(ngModel)]="tab.form.name"
+              [name]="'name_' + i"
+              placeholder="Enter full name"
+            />
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label>Email Address</label>
+            <input
+              type="email"
+              [(ngModel)]="tab.form.email"
+              [name]="'email_' + i"
+              placeholder="Enter email address"
+            />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label>Temporary Password</label>
+          <input
+            type="password"
+            [(ngModel)]="tab.form.password"
+            [name]="'password_' + i"
+            placeholder="Min. 8 characters"
+          />
+          <span class="field-hint">Staff can change this after first login.</span>
+        </div>
+
+        <!-- Messages -->
+        <div class="error-box"   *ngIf="tab.errorMessage">
+          ⚠️ {{ tab.errorMessage }}
+        </div>
+        <div class="success-box" *ngIf="tab.successMessage">
+          {{ tab.successMessage }}
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-primary submit-btn" [disabled]="tab.isLoading">
+          {{ tab.isLoading ? 'Creating...' : 'Create ' + tab.role }}
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>
