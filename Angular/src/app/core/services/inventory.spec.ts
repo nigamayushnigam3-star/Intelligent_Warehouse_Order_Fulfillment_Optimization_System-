@@ -13,3 +13,4 @@ describe('Inventory', () => {
     expect(service).toBeTruthy();
   });
 });
+
