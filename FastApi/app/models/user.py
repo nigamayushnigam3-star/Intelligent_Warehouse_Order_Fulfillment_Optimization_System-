@@ -16,7 +16,7 @@ class User(Base):
     tenant_id = Column(
         BigInteger,
         ForeignKey("tenants.tenant_id"),
-        nullable=False
+        nullable=True  
     )
 
     name = Column(
