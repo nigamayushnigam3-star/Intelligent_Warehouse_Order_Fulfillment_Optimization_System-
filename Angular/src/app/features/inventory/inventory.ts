@@ -1,5 +1,11 @@
+// =============================================
+// INVENTORY COMPONENT
+// =============================================
+// Real backend se connected.
+// CRUD: List, Add Stock, Update, Delete
+// =============================================
 
-import { Component, inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -14,100 +20,123 @@ import {
   templateUrl: './inventory.html',
   styleUrl: './inventory.scss'
 })
-export class Inventory {
-  private inventoryService = inject(InventoryService);
+export class Inventory implements OnInit {
 
   inventoryItems: InventoryItem[] = [];
 
-  formVisible = false;
-  isEditing = false;
+  // Form state
+  formVisible  = false;
+  isEditing    = false;
+  isLoading    = false;
+  errorMessage = '';
 
-  formData: InventoryItem = this.getEmptyForm();
+  // Add stock form
+  addForm = {
+    warehouse_id: 0,
+    product_id: 0,
+    quantity: 0
+  };
 
-  constructor() {
-    this.refreshInventory();
+  // Edit form — sirf available_quantity change hogi
+  editForm = {
+    inventory_id: 0,
+    available_quantity: 0
+  };
+
+  constructor(private inventoryService: InventoryService) {}
+
+  ngOnInit(): void {
+    this.loadInventory();
   }
 
-  get totalProducts(): number {
-    return this.inventoryItems.length;
-  }
-
+  // Summary stats
+  get totalProducts(): number { return this.inventoryItems.length; }
   get totalAvailable(): number {
-    return this.inventoryItems.reduce(
-      (total, item) => total + item.available_quantity,
-      0
-    );
+    return this.inventoryItems.reduce((sum, i) => sum + i.available_quantity, 0);
   }
-
   get totalReserved(): number {
-    return this.inventoryItems.reduce(
-      (total, item) => total + item.reserved_quantity,
-      0
-    );
+    return this.inventoryItems.reduce((sum, i) => sum + i.reserved_quantity, 0);
   }
 
-  private getEmptyForm(): InventoryItem {
-    return {
-      inventory_id: 0,
-      product_name: '',
-      warehouse_name: '',
-      available_quantity: 0,
-      reserved_quantity: 0
+  // Backend se inventory load karo
+  loadInventory(): void {
+    this.isLoading = true;
+    this.inventoryService.getAll().subscribe({
+      next: (data) => {
+        this.inventoryItems = data;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = 'Failed to load inventory. Please try again.';
+      }
+    });
+  }
+
+  // Add form open karo
+  openAddForm(): void {
+    this.isEditing   = false;
+    this.formVisible = true;
+    this.errorMessage = '';
+    this.addForm = { warehouse_id: 0, product_id: 0, quantity: 0 };
+  }
+
+  // Edit form open karo
+  openEditForm(item: InventoryItem): void {
+    this.isEditing   = true;
+    this.formVisible = true;
+    this.errorMessage = '';
+    this.editForm = {
+      inventory_id: item.inventory_id,
+      available_quantity: item.available_quantity
     };
   }
 
-  private refreshInventory(): void {
-    this.inventoryItems = this.inventoryService.getAll();
-  }
-
-  openAddForm(): void {
-    this.isEditing = false;
-    this.formData = this.getEmptyForm();
-    this.formVisible = true;
-  }
-
-  openEditForm(item: InventoryItem): void {
-    this.isEditing = true;
-    this.formData = { ...item };
-    this.formVisible = true;
-  }
-
+  // Form submit
   saveInventory(): void {
-    if (
-      !this.formData.product_name.trim() ||
-      !this.formData.warehouse_name.trim() ||
-      this.formData.available_quantity < 0 ||
-      this.formData.reserved_quantity < 0
-    ) {
-      return;
-    }
-
     if (this.isEditing) {
-      this.inventoryService.update(this.formData);
+      // Stock update
+      this.inventoryService.updateStock(
+        this.editForm.inventory_id,
+        { available_quantity: this.editForm.available_quantity }
+      ).subscribe({
+        next: () => {
+          this.closeForm();
+          this.loadInventory();
+        },
+        error: (err) => {
+          this.errorMessage = err.error?.detail ?? 'Update failed.';
+        }
+      });
+
     } else {
-      const newItem: InventoryItem = {
-        ...this.formData,
-        inventory_id: Math.max(
-          0,
-          ...this.inventoryItems.map(item => item.inventory_id)
-        ) + 1
-      };
-
-      this.inventoryService.add(newItem);
+      // Add stock
+      this.inventoryService.addStock(this.addForm).subscribe({
+        next: () => {
+          this.closeForm();
+          this.loadInventory();
+        },
+        error: (err) => {
+          this.errorMessage = err.error?.detail ?? 'Failed to add stock.';
+        }
+      });
     }
-
-    this.refreshInventory();
-    this.closeForm();
   }
 
+  // Delete
   deleteInventory(id: number): void {
-    if (window.confirm('Are you sure you want to delete this inventory?')) {
-      this.inventoryService.delete(id);
-      this.refreshInventory();
-    }
+    if (!window.confirm('Delete this inventory record?')) return;
+
+    this.inventoryService.delete(id).subscribe({
+      next: () => this.loadInventory(),
+      error: (err) => {
+        this.errorMessage = err.error?.detail ?? 'Delete failed.';
+      }
+    });
   }
 
   closeForm(): void {
-    this.formVisible = false;
+    this.formVisible  = false;
+    this.errorMessage = '';
   }
 }

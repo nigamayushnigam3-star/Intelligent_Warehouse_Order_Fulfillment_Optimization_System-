@@ -8,6 +8,7 @@ class AdminRegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8)
     organization_name: str = Field(min_length=2, max_length=150)
+    admin_key: str = Field(min_length=6, max_length=6, description="6-digit admin registration key")
 
 
 # CUSTOMER REGISTRATION

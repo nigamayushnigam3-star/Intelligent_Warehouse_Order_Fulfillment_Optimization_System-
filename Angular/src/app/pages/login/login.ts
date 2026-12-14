@@ -9,7 +9,7 @@
 //   Order Fulfillment Staff → /dashboard/fulfillment-home
 // =============================================
 
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -22,7 +22,7 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   email    = '';
   password = '';
 
@@ -33,6 +33,14 @@ export class LoginComponent {
     private authService: AuthService,
     private router: Router
   ) {}
+
+  // Page load hone pe fields saaf karo
+  // Browser ka autocomplete/autofill rok deta hai
+  ngOnInit(): void {
+    this.email    = '';
+    this.password = '';
+    this.errorMessage = '';
+  }
 
   onLogin(): void {
     if (!this.email || !this.password) {

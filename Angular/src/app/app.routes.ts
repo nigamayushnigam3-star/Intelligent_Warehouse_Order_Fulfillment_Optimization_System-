@@ -62,6 +62,11 @@ export const routes: Routes = [
         path: 'fulfillment',
         loadComponent: () =>
           import('./features/fulfillment/fulfillment').then(m => m.Fulfillment)
+      },
+      {
+        path: 'allocation',
+        loadComponent: () =>
+          import('./features/allocation/allocation').then(m => m.AllocationComponent)
       }
     ]
   },

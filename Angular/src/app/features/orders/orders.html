@@ -1,1 +1,257 @@
-<p>orders works!</p>
+<!-- ORDERS PAGE -->
+<div class="orders-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>🛒 Orders</h1>
+      <p>Place new orders and track their status.</p>
+    </div>
+    <button class="btn-primary" (click)="showForm = !showForm">
+      {{ showForm ? 'Close Form' : '+ Place New Order' }}
+    </button>
+  </div>
+
+  <!-- Success message after placing order -->
+  <div class="success-box" *ngIf="placeSuccess">✅ {{ placeSuccess }}</div>
+
+  <!-- =============================================
+       PLACE ORDER FORM
+       ============================================= -->
+  <div class="form-card" *ngIf="showForm">
+    <h2>Place New Order</h2>
+
+    <!-- Warehouse ID -->
+    <div class="form-group">
+      <label>Warehouse ID</label>
+      <input
+        type="number"
+        [(ngModel)]="warehouseId"
+        name="warehouse_id"
+        placeholder="Enter warehouse ID"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Priority -->
+    <div class="form-group">
+      <label>Priority (0 = normal, higher = urgent)</label>
+      <input
+        type="number"
+        [(ngModel)]="priority"
+        name="priority"
+        placeholder="0"
+        min="0"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Products -->
+    <div class="items-section">
+      <div class="items-header">
+        <span class="items-title">Products</span>
+        <button class="btn-add-item" type="button" (click)="addItem()">+ Add Product</button>
+      </div>
+
+      <div class="item-row" *ngFor="let item of formItems; let i = index">
+        <div class="form-group">
+          <label>Product ID</label>
+          <input
+            type="number"
+            [(ngModel)]="item.product_id"
+            [name]="'product_' + i"
+            placeholder="Product ID"
+            autocomplete="off"
+          />
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input
+            type="number"
+            [(ngModel)]="item.quantity"
+            [name]="'qty_' + i"
+            placeholder="Qty"
+            min="1"
+            autocomplete="off"
+          />
+        </div>
+        <button
+          class="btn-remove"
+          type="button"
+          (click)="removeItem(i)"
+          *ngIf="formItems.length > 1"
+        >✕</button>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-box" *ngIf="placeError">⚠️ {{ placeError }}</div>
+
+    <!-- Submit -->
+    <div class="form-actions">
+      <button class="btn-cancel-form" (click)="showForm = false; resetForm()">Cancel</button>
+      <button class="btn-primary" (click)="placeOrder()" [disabled]="isPlacing">
+        {{ isPlacing ? 'Placing...' : 'Place Order' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- =============================================
+       ORDERS LIST
+       ============================================= -->
+  <div class="list-card">
+    <div class="list-header">
+      <h2>My Orders</h2>
+      <button class="btn-refresh" (click)="loadOrders()">🔄 Refresh</button>
+    </div>
+
+    <div class="loading" *ngIf="isLoadingList">Loading...</div>
+    <div class="error-box" *ngIf="listError">⚠️ {{ listError }}</div>
+
+    <div class="table-wrapper" *ngIf="!isLoadingList">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Warehouse</th>
+            <th>Created</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of orders">
+            <td>#{{ order.order_id }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(order.status)">
+                {{ order.status }}
+              </span>
+            </td>
+            <td>{{ order.priority }}</td>
+            <td>{{ order.warehouse_id ?? '—' }}</td>
+            <td>{{ order.created_at | date:'dd MMM, HH:mm' }}</td>
+            <td>
+              <button class="btn-view" (click)="viewDetail(order.order_id)">View</button>
+            </td>
+          </tr>
+          <tr *ngIf="orders.length === 0">
+            <td colspan="6" class="empty">No orders found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- =============================================
+       ORDER DETAIL PANEL
+       ============================================= -->
+  <div class="detail-overlay" *ngIf="selectedOrder || isLoadingDetail">
+    <div class="detail-panel">
+
+      <!-- Loading -->
+      <div class="loading" *ngIf="isLoadingDetail">Loading detail...</div>
+
+      <!-- Detail content -->
+      <ng-container *ngIf="selectedOrder">
+
+        <!-- Header -->
+        <div class="detail-header">
+          <div>
+            <h2>Order #{{ selectedOrder.order_id }}</h2>
+            <span class="status-badge" [ngClass]="getStatusClass(selectedOrder.status)">
+              {{ selectedOrder.status }}
+            </span>
+          </div>
+          <button class="btn-close" (click)="closeDetail()">✕</button>
+        </div>
+
+        <!-- Info -->
+        <div class="detail-info">
+          <div class="info-item">
+            <span class="info-label">Warehouse</span>
+            <span class="info-value">{{ selectedOrder.warehouse_id }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Priority</span>
+            <span class="info-value">{{ selectedOrder.priority }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Created</span>
+            <span class="info-value">{{ selectedOrder.created_at | date:'dd MMM yyyy, HH:mm' }}</span>
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div class="detail-section">
+          <h3>Items</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Product ID</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of selectedOrder.items">
+                <td>{{ item.product_id }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.unit_price }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Event History -->
+        <div class="detail-section">
+          <h3>History</h3>
+          <div class="event-list">
+            <div class="event-item" *ngFor="let event of selectedOrder.events">
+              <span class="event-dot"></span>
+              <div>
+                <div class="event-type">{{ event.event_type }}</div>
+                <div class="event-desc">{{ event.description }}</div>
+                <div class="event-time">{{ event.created_at | date:'dd MMM, HH:mm' }}</div>
+              </div>
+            </div>
+            <div class="empty" *ngIf="selectedOrder.events.length === 0">No events yet.</div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="detail-actions">
+
+          <!-- Reserve Stock button — sirf pending/confirmed pe dikhega -->
+          <div *ngIf="selectedOrder.status === 'pending' || selectedOrder.status === 'confirmed'">
+            <button
+              class="btn-reserve"
+              (click)="reserveStock()"
+              [disabled]="isReserving"
+            >
+              {{ isReserving ? 'Reserving...' : '🔒 Reserve Stock' }}
+            </button>
+            <div class="success-box" *ngIf="reserveMessage">✅ {{ reserveMessage }}</div>
+            <div class="error-box"   *ngIf="reserveError">⚠️ {{ reserveError }}</div>
+          </div>
+
+          <!-- Cancel button — terminal states pe nahi dikhega -->
+          <div *ngIf="selectedOrder.status !== 'delivered' && selectedOrder.status !== 'cancelled'">
+            <button
+              class="btn-cancel-order"
+              (click)="cancelOrder(selectedOrder.order_id)"
+              [disabled]="isCancelling"
+            >
+              {{ isCancelling ? 'Cancelling...' : '❌ Cancel Order' }}
+            </button>
+            <div class="success-box" *ngIf="cancelMessage">{{ cancelMessage }}</div>
+          </div>
+
+        </div>
+
+      </ng-container>
+
+    </div>
+  </div>
+
+</div>

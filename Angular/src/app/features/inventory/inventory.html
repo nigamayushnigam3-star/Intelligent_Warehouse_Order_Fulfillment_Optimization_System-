@@ -1,106 +1,152 @@
-
+<!-- INVENTORY PAGE -->
 <div class="inventory-page">
+
+  <!-- Page Header -->
   <div class="page-heading">
     <div>
-      <h1>Inventory Management</h1>
+      <h1>📊 Inventory Management</h1>
       <p>Manage product stock across warehouses</p>
     </div>
-
     <button class="add-button" (click)="openAddForm()">
-      + Add Inventory
+      + Add Stock
     </button>
   </div>
 
+  <!-- Error Message -->
+  <div class="error-box" *ngIf="errorMessage">
+    ⚠️ {{ errorMessage }}
+  </div>
+
+  <!-- Summary Cards -->
   <div class="summary-grid">
     <div class="summary-card">
-      <span>Total Products</span>
+      <span>Total Records</span>
       <h2>{{ totalProducts }}</h2>
     </div>
-
     <div class="summary-card">
       <span>Available Stock</span>
       <h2>{{ totalAvailable }}</h2>
     </div>
-
     <div class="summary-card">
       <span>Reserved Stock</span>
       <h2>{{ totalReserved }}</h2>
     </div>
   </div>
 
-  <div class="form-card" *ngIf="formVisible">
-    <h2>{{ isEditing ? 'Edit Inventory' : 'Add Inventory' }}</h2>
+  <!-- Loading -->
+  <div class="loading" *ngIf="isLoading">Loading inventory...</div>
 
-    <form #inventoryForm="ngForm" (ngSubmit)="saveInventory()">
+  <!-- ===== ADD STOCK FORM ===== -->
+  <div class="form-card" *ngIf="formVisible && !isEditing">
+    <h2>Add Stock</h2>
+    <form (ngSubmit)="saveInventory()" autocomplete="off">
       <div class="form-grid">
+
         <div class="form-group">
-          <label>Product Name</label>
-          <input type="text" name="product_name" [(ngModel)]="formData.product_name" placeholder="Enter product name" required />
+          <label>Warehouse ID</label>
+          <input
+            type="number"
+            [(ngModel)]="addForm.warehouse_id"
+            name="warehouse_id"
+            placeholder="Enter warehouse ID"
+            min="1"
+            required
+          />
         </div>
 
         <div class="form-group">
-          <label>Warehouse</label>
-          <input type="text" name="warehouse_name" [(ngModel)]="formData.warehouse_name" placeholder="Enter warehouse name" required />
+          <label>Product ID</label>
+          <input
+            type="number"
+            [(ngModel)]="addForm.product_id"
+            name="product_id"
+            placeholder="Enter product ID"
+            min="1"
+            required
+          />
         </div>
 
         <div class="form-group">
-          <label>Available Quantity</label>
-          <input type="number" name="available_quantity" [(ngModel)]="formData.available_quantity" min="0" required />
+          <label>Quantity to Add</label>
+          <input
+            type="number"
+            [(ngModel)]="addForm.quantity"
+            name="quantity"
+            placeholder="Enter quantity"
+            min="1"
+            required
+          />
         </div>
 
-        <div class="form-group">
-          <label>Reserved Quantity</label>
-          <input type="number" name="reserved_quantity" [(ngModel)]="formData.reserved_quantity" min="0" required />
-        </div>
       </div>
-
       <div class="form-actions">
         <button type="button" class="cancel-button" (click)="closeForm()">Cancel</button>
-
-        <button type="submit" class="save-button" [disabled]="inventoryForm.invalid">
-          {{ isEditing ? 'Update Inventory' : 'Save Inventory' }}
-        </button>
+        <button type="submit" class="save-button">Add Stock</button>
       </div>
     </form>
   </div>
 
+  <!-- ===== EDIT STOCK FORM ===== -->
+  <div class="form-card" *ngIf="formVisible && isEditing">
+    <h2>Update Stock</h2>
+    <form (ngSubmit)="saveInventory()" autocomplete="off">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Available Quantity</label>
+          <input
+            type="number"
+            [(ngModel)]="editForm.available_quantity"
+            name="available_quantity"
+            placeholder="Enter new quantity"
+            min="0"
+            required
+          />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="cancel-button" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="save-button">Update</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== INVENTORY TABLE ===== -->
   <div class="table-card">
     <h2>Inventory List</h2>
-
     <div class="table-wrapper">
       <table>
         <thead>
           <tr>
-            <th>Inventory ID</th>
+            <th>#ID</th>
             <th>Product</th>
+            <th>SKU</th>
             <th>Warehouse</th>
-            <th>Available Quantity</th>
-            <th>Reserved Quantity</th>
-            <th>Total Quantity</th>
+            <th>Available</th>
+            <th>Reserved</th>
+            <th>Total</th>
             <th>Actions</th>
           </tr>
         </thead>
-
         <tbody>
           <tr *ngFor="let item of inventoryItems">
             <td>#{{ item.inventory_id }}</td>
             <td>{{ item.product_name }}</td>
+            <td>{{ item.sku }}</td>
             <td>{{ item.warehouse_name }}</td>
             <td>{{ item.available_quantity }}</td>
             <td>{{ item.reserved_quantity }}</td>
             <td>{{ item.available_quantity + item.reserved_quantity }}</td>
-
             <td class="actions">
               <button class="edit-button" (click)="openEditForm(item)">Edit</button>
               <button class="delete-button" (click)="deleteInventory(item.inventory_id)">Delete</button>
             </td>
           </tr>
-
-          <tr *ngIf="inventoryItems.length === 0">
-            <td colspan="7" class="empty-message">No inventory records found.</td>
+          <tr *ngIf="inventoryItems.length === 0 && !isLoading">
+            <td colspan="8" class="empty-message">No inventory records found.</td>
           </tr>
         </tbody>
       </table>
     </div>
   </div>
+
 </div>

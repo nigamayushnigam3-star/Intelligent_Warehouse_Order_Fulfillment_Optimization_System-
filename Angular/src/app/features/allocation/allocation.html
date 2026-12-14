@@ -1,0 +1,110 @@
+<!-- ALLOCATION PAGE -->
+<div class="allocation-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>🏭 Warehouse Allocation</h1>
+      <p>Run greedy allocation to assign the best warehouse(s) for an order.</p>
+    </div>
+  </div>
+
+  <!-- Input Card -->
+  <div class="input-card">
+    <h2>Run Allocation</h2>
+    <div class="input-row">
+      <div class="form-group">
+        <label>Order ID</label>
+        <input
+          type="number"
+          [(ngModel)]="orderId"
+          name="orderId"
+          placeholder="Enter order ID"
+          min="1"
+          autocomplete="off"
+        />
+      </div>
+      <div class="btn-row">
+        <button class="btn-run" (click)="onAllocate()" [disabled]="isLoading">
+          {{ isLoading ? 'Allocating...' : '▶ Run Allocation' }}
+        </button>
+        <button class="btn-clear" (click)="onClear()" *ngIf="result">
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <div class="error-box" *ngIf="errorMessage">⚠️ {{ errorMessage }}</div>
+  </div>
+
+  <!-- Result Card -->
+  <div class="result-card" *ngIf="result">
+
+    <!-- Summary Row -->
+    <div class="summary-row">
+      <div class="summary-item">
+        <span class="summary-label">Order ID</span>
+        <span class="summary-value">#{{ result.order_id }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Strategy</span>
+        <span class="badge strategy">{{ getStrategyLabel(result.strategy_used) }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Status</span>
+        <span class="badge" [class.success]="result.fully_allocated" [class.warning]="!result.fully_allocated">
+          {{ result.fully_allocated ? '✅ Fully Allocated' : '⚠️ Partially Allocated' }}
+        </span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Warehouses Used</span>
+        <span class="summary-value">{{ result.warehouses_used }}</span>
+      </div>
+    </div>
+
+    <!-- Message -->
+    <div class="result-message">{{ result.message }}</div>
+
+    <!-- Unallocated Warning -->
+    <div class="warn-box" *ngIf="result.unallocated_products.length > 0">
+      ⚠️ Products not allocated (insufficient stock):
+      Product IDs {{ result.unallocated_products.join(', ') }}
+    </div>
+
+    <!-- Allocations Table -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Required</th>
+            <th>Allocated</th>
+            <th>Warehouse</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of result.allocations" [class.unfulfilled]="!a.fulfilled">
+            <td>
+              <div class="product-name">{{ a.product_name }}</div>
+              <div class="product-id">ID: {{ a.product_id }}</div>
+            </td>
+            <td>{{ a.required_quantity }}</td>
+            <td>{{ a.allocated_quantity }}</td>
+            <td>
+              <span *ngIf="a.warehouse_id > 0">{{ a.warehouse_name }}</span>
+              <span *ngIf="a.warehouse_id === 0" class="not-available">Not available</span>
+            </td>
+            <td>
+              <span class="status-chip" [class.fulfilled]="a.fulfilled" [class.not-fulfilled]="!a.fulfilled">
+                {{ a.fulfilled ? '✅ Fulfilled' : '❌ Not Fulfilled' }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>

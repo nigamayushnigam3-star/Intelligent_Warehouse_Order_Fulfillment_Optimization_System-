@@ -13,7 +13,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { AuthService } from '../../services/auth.service';
 
 // Ek staff form ka data structure
 interface StaffForm {
@@ -80,7 +81,10 @@ export class StaffComponent {
     }
   ];
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private authService: AuthService
+  ) {}
 
   // Tab switch
   setTab(index: number): void {
@@ -103,14 +107,23 @@ export class StaffComponent {
     tab.errorMessage  = '';
     tab.successMessage= '';
 
+    // Token manually attach karo — safety ke liye
+    const token = this.authService.getToken();
+    if (!token) {
+      tab.isLoading    = false;
+      tab.errorMessage = 'Session expired. Please login again.';
+      return;
+    }
+
+    const headers = { Authorization: `Bearer ${token}` };
+
     // POST /admin/create-staff
-    // Token interceptor automatically attach karega
     this.http.post('http://localhost:8000/admin/create-staff', {
       name:      tab.form.name,
       email:     tab.form.email,
       password:  tab.form.password,
       role_name: tab.role
-    }).subscribe({
+    }, { headers }).subscribe({
       next: (res: any) => {
         tab.isLoading      = false;
         tab.successMessage = `✅ ${tab.role} "${res.name}" created successfully!`;

@@ -1,61 +1,69 @@
+// =============================================
+// INVENTORY SERVICE
+// =============================================
+// Real backend se connected hai.
+// API: http://localhost:8000/inventory/
+// Token interceptor automatically lagega.
+// =============================================
 
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
+// Backend se aane wala inventory item ka shape
 export interface InventoryItem {
   inventory_id: number;
-  product_name: string;
+  warehouse_id: number;
   warehouse_name: string;
+  product_id: number;
+  product_name: string;
+  sku: string;
   available_quantity: number;
   reserved_quantity: number;
+  updated_at?: string;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+// Stock add karne ke liye
+export interface AddStockRequest {
+  warehouse_id: number;
+  product_id: number;
+  quantity: number;
+}
+
+// Stock update karne ke liye
+export interface UpdateStockRequest {
+  available_quantity: number;
+}
+
+@Injectable({ providedIn: 'root' })
 export class InventoryService {
-  private inventory: InventoryItem[] = [
-    {
-      inventory_id: 1,
-      product_name: 'Laptop',
-      warehouse_name: 'Delhi',
-      available_quantity: 50,
-      reserved_quantity: 10
-    },
-    {
-      inventory_id: 2,
-      product_name: 'Keyboard',
-      warehouse_name: 'Noida',
-      available_quantity: 100,
-      reserved_quantity: 20
-    },
-    {
-      inventory_id: 3,
-      product_name: 'Mouse',
-      warehouse_name: 'Delhi',
-      available_quantity: 75,
-      reserved_quantity: 15
-    }
-  ];
 
-  getAll(): InventoryItem[] {
-    return [...this.inventory];
+  private apiUrl = 'http://localhost:8000/inventory';
+
+  constructor(private http: HttpClient) {}
+
+  // Saara inventory lao
+  getAll(): Observable<InventoryItem[]> {
+    return this.http.get<InventoryItem[]>(`${this.apiUrl}/`);
   }
 
-  add(item: InventoryItem): void {
-    this.inventory.push(item);
+  // Ek warehouse ka inventory
+  getByWarehouse(warehouseId: number): Observable<InventoryItem[]> {
+    return this.http.get<InventoryItem[]>(`${this.apiUrl}/warehouse/${warehouseId}`);
   }
 
-  update(updatedItem: InventoryItem): void {
-    this.inventory = this.inventory.map(item =>
-      item.inventory_id === updatedItem.inventory_id
-        ? updatedItem
-        : item
-    );
+  // Stock add karo (naya row ya existing mein badhao)
+  addStock(data: AddStockRequest): Observable<any> {
+    return this.http.post(`${this.apiUrl}/`, data);
   }
 
-  delete(id: number): void {
-    this.inventory = this.inventory.filter(
-      item => item.inventory_id !== id
-    );
+  // Stock quantity update karo
+  updateStock(inventoryId: number, data: UpdateStockRequest): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${inventoryId}`, data);
+  }
+
+  // Inventory row delete karo
+  delete(inventoryId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${inventoryId}`);
   }
 }

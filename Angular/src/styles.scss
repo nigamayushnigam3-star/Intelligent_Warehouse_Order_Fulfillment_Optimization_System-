@@ -1,39 +1,168 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
-@use '@angular/material' as mat;
+/* =============================================
+   GLOBAL STYLES — WareFlow Dark + Amber Theme
+   ============================================= */
 
-html {
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
   height: 100%;
-  @include mat.theme(
-    (
-      color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
-      ),
-      typography: Roboto,
-      density: 0,
-    )
-  );
+}
+
+:root {
+  /* Amber / Yellow — primary accent */
+  --amber:        #F59E0B;
+  --amber-light:  #FCD34D;
+  --amber-dark:   #D97706;
+
+  /* Dark backgrounds */
+  --dark-900:     #0F172A;
+  --dark-800:     #1E293B;
+  --dark-700:     #334155;
+  --dark-600:     #475569;
+
+  /* Text */
+  --text-white:   #F8FAFC;
+  --text-muted:   #94A3B8;
+  --text-dark:    #1E293B;
+
+  /* Status */
+  --success:      #10B981;
+  --danger:       #EF4444;
+  --info:         #3B82F6;
+  --warning:      #F59E0B;
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
-  margin: 0;
-  height: 100%;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: var(--dark-900) !important;
+  color: var(--text-white) !important;
+  color-scheme: dark !important;
+  line-height: 1.6;
 }
-/* You can add global styles to this file, and also import other style files */
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* =============================================
+   BUTTONS
+   ============================================= */
+
+.btn-primary {
+  display: inline-block;
+  background: var(--amber);
+  color: var(--dark-900);
+  border: none;
+  border-radius: 8px;
+  padding: 12px 28px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.1s;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--amber-light);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-outline {
+  display: inline-block;
+  background: transparent;
+  color: var(--amber);
+  border: 2px solid var(--amber);
+  border-radius: 8px;
+  padding: 10px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  background: var(--amber);
+  color: var(--dark-900);
+}
+
+/* =============================================
+   FORM STYLES
+   ============================================= */
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--dark-700);
+  border: 1px solid var(--dark-600);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-white);
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+.form-group input::placeholder {
+  color: var(--dark-600);
+}
+
+/* =============================================
+   ALERTS
+   ============================================= */
+
+.error-box {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  color: #FCA5A5;
+  font-size: 13px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+
+.success-box {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 8px;
+  color: #6EE7B7;
+  font-size: 13px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}

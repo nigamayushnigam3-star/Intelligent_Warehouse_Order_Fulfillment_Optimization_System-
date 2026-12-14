@@ -30,16 +30,17 @@
         <p>Enter your credentials to continue</p>
       </div>
 
-      <form (ngSubmit)="onLogin()">
+      <form (ngSubmit)="onLogin()" autocomplete="off">
 
         <div class="form-group">
           <label>Email Address</label>
           <input
-            type="email"
+            type="text"
             [(ngModel)]="email"
             name="email"
             placeholder="Enter your email"
-            autocomplete="email"
+            autocomplete="new-password"
+            (focus)="email = email"
           />
         </div>
 
@@ -50,7 +51,7 @@
             [(ngModel)]="password"
             name="password"
             placeholder="Enter your password"
-            autocomplete="current-password"
+            autocomplete="new-password"
           />
         </div>
 

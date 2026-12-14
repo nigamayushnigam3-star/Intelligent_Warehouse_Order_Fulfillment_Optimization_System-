@@ -122,6 +122,14 @@ def register_admin(
     user_data: AdminRegisterRequest,
     db: Session = Depends(get_db)
 ):
+    # Admin key verify karo — sirf sahi key wala register kar sakta hai
+    ADMIN_SECRET_KEY = "726892"
+    if user_data.admin_key != ADMIN_SECRET_KEY:
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid admin key. You are not authorized to register as Admin."
+        )
+
     return create_user(
         name=user_data.name,
         email=user_data.email,
@@ -130,7 +138,10 @@ def register_admin(
         organization_name=user_data.organization_name,
         db=db
     )
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
 
 # 2. CUSTOMER REGISTRATION API
 @router.post(
