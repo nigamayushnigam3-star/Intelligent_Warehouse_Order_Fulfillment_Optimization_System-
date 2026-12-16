@@ -1,0 +1,71 @@
+
+<div class="inventory-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Inventory Management</h1>
+      <p>Manage product stock across warehouses</p>
+    </div>
+
+    <button class="add-button">+ Add Inventory</button>
+  </div>
+
+  <div class="inventory-summary">
+
+    <div class="summary-card">
+      <h3>Total Products</h3>
+      <p>{{ inventoryItems.length }}</p>
+    </div>
+
+    <div class="summary-card">
+      <h3>Available Stock</h3>
+      <p>{{ getTotalAvailable() }}</p>
+    </div>
+
+    <div class="summary-card">
+      <h3>Reserved Stock</h3>
+      <p>{{ getTotalReserved() }}</p>
+    </div>
+
+  </div>
+
+  <div class="table-container">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Inventory ID</th>
+          <th>Product</th>
+          <th>Warehouse</th>
+          <th>Available Quantity</th>
+          <th>Reserved Quantity</th>
+          <th>Total Quantity</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (item of inventoryItems; track item.inventoryId) {
+          <tr>
+            <td>{{ item.inventoryId }}</td>
+            <td>{{ item.productName }}</td>
+            <td>{{ item.warehouseName }}</td>
+            <td>{{ item.availableQuantity }}</td>
+            <td>{{ item.reservedQuantity }}</td>
+            <td>{{ item.availableQuantity + item.reservedQuantity }}</td>
+            <td>
+              <button class="edit-button">Edit</button>
+              <button class="delete-button">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7">No inventory records found.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+  </div>
+
+</div>

@@ -300,4 +300,3 @@ def create_staff(
     except Exception:
         db.rollback()
         raise
-
