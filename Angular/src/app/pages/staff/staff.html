@@ -1,6 +1,4 @@
-<!-- =============================================
-     STAFF MANAGEMENT PAGE
-     ============================================= -->
+<!-- STAFF MANAGEMENT PAGE -->
 <div class="staff-page">
 
   <!-- Page Header -->
@@ -24,74 +22,83 @@
     </button>
   </div>
 
-  <!-- Active Tab Content -->
-  <div class="tab-content" *ngFor="let tab of tabs; let i = index">
-    <div *ngIf="activeTab === i" class="form-panel">
+  <!-- Form Panel -->
+  <div class="form-panel">
 
-      <!-- Role Info Card -->
-      <div class="role-info-card">
-        <span class="role-icon">{{ tab.icon }}</span>
-        <div>
-          <div class="role-title">{{ tab.role }}</div>
-          <div class="role-desc">{{ tab.description }}</div>
+    <!-- Role Info Card -->
+    <div class="role-info-card">
+      <span class="role-icon">{{ tabs[activeTab].icon }}</span>
+      <div>
+        <div class="role-title">{{ tabs[activeTab].role }}</div>
+        <div class="role-desc">{{ tabs[activeTab].description }}</div>
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <form (ngSubmit)="onSubmit()" autocomplete="off">
+
+      <div class="form-row">
+
+        <!-- Full Name -->
+        <div class="form-group">
+          <label>Full Name</label>
+          <input
+            type="text"
+            [(ngModel)]="name"
+            name="staff_name"
+            placeholder="Enter full name"
+            autocomplete="off"
+          />
         </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label>Email Address</label>
+          <input
+            type="email"
+            [(ngModel)]="email"
+            name="staff_email"
+            placeholder="Enter email address"
+            autocomplete="off"
+          />
+        </div>
+
       </div>
 
-      <!-- Register Form -->
-      <form (ngSubmit)="onSubmit(tab)" class="staff-form">
+      <!-- Password -->
+      <div class="form-group">
+        <label>Temporary Password</label>
+        <input
+          type="password"
+          [(ngModel)]="password"
+          name="staff_password"
+          placeholder="Min. 8 characters"
+          autocomplete="new-password"
+        />
+        <span class="field-hint">Staff can change this after first login.</span>
+      </div>
 
-        <div class="form-row">
-          <!-- Full Name -->
-          <div class="form-group">
-            <label>Full Name</label>
-            <input
-              type="text"
-              [(ngModel)]="tab.form.name"
-              [name]="'name_' + i"
-              placeholder="Enter full name"
-            />
-          </div>
+      <!-- Error Message -->
+      <div class="error-box" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
 
-          <!-- Email -->
-          <div class="form-group">
-            <label>Email Address</label>
-            <input
-              type="email"
-              [(ngModel)]="tab.form.email"
-              [name]="'email_' + i"
-              placeholder="Enter email address"
-            />
-          </div>
-        </div>
+      <!-- Success Message -->
+      <div class="success-box" *ngIf="successMessage">
+        {{ successMessage }}
+      </div>
 
-        <!-- Password -->
-        <div class="form-group">
-          <label>Temporary Password</label>
-          <input
-            type="password"
-            [(ngModel)]="tab.form.password"
-            [name]="'password_' + i"
-            placeholder="Min. 8 characters"
-          />
-          <span class="field-hint">Staff can change this after first login.</span>
-        </div>
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="btn-primary submit-btn"
+        [disabled]="isLoading"
+      >
+        {{ isLoading ? 'Registering...' : 'Register ' + tabs[activeTab].label }}
+      </button>
 
-        <!-- Messages -->
-        <div class="error-box"   *ngIf="tab.errorMessage">
-          ⚠️ {{ tab.errorMessage }}
-        </div>
-        <div class="success-box" *ngIf="tab.successMessage">
-          {{ tab.successMessage }}
-        </div>
+    </form>
 
-        <!-- Submit -->
-        <button type="submit" class="btn-primary submit-btn" [disabled]="tab.isLoading">
-          {{ tab.isLoading ? 'Creating...' : 'Create ' + tab.role }}
-        </button>
-
-      </form>
-
-    </div>
   </div>
 
 </div>

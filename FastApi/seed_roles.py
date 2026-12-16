@@ -1,18 +1,6 @@
-# =============================================
-# ROLES SEED SCRIPT
-# =============================================
-# Yeh script ek baar run karo — roles table mein
-# saari required roles insert ho jaayengi.
-#
-# Run kaise karo:
-#   cd FastApi
-#   python seed_roles.py
-# =============================================
-
 from app.db.database import SessionLocal
 from app.models.role import Role
 
-# Yeh saari roles chahiye system ko
 ROLES = [
     {"role_name": "Admin",                    "description": "Full system access"},
     {"role_name": "Customer",                 "description": "Place and track orders"},
@@ -28,7 +16,6 @@ def seed_roles():
         skipped  = 0
 
         for role_data in ROLES:
-            # Already exist karta hai kya?
             existing = db.query(Role).filter(
                 Role.role_name == role_data["role_name"]
             ).first()

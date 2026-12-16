@@ -138,10 +138,6 @@ def register_admin(
         organization_name=user_data.organization_name,
         db=db
     )
-<<<<<<< Updated upstream
-
-=======
->>>>>>> Stashed changes
 
 # 2. CUSTOMER REGISTRATION API
 @router.post(

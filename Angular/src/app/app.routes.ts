@@ -67,6 +67,11 @@ export const routes: Routes = [
         path: 'allocation',
         loadComponent: () =>
           import('./features/allocation/allocation').then(m => m.AllocationComponent)
+      },
+      {
+        path: 'queue',
+        loadComponent: () =>
+          import('./features/queue/queue').then(m => m.QueueComponent)
       }
     ]
   },

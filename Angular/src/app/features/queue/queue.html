@@ -1,0 +1,143 @@
+<!-- QUEUE PAGE -->
+<div class="queue-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>📋 Priority Queue</h1>
+      <p>Orders sorted by effective priority. Waiting orders get auto-boosted (aging).</p>
+    </div>
+    <button class="btn-refresh" (click)="loadQueue()">🔄 Refresh</button>
+  </div>
+
+  <!-- Success / Error -->
+  <div class="success-box" *ngIf="updateMessage">✅ {{ updateMessage }}</div>
+  <div class="error-box"   *ngIf="errorMessage">⚠️ {{ errorMessage }}</div>
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-icon">📋</span>
+      <div>
+        <div class="stat-value">{{ totalOrders }}</div>
+        <div class="stat-label">Orders in Queue</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="isLoading">Loading queue...</div>
+
+  <!-- Queue Table -->
+  <div class="table-card" *ngIf="!isLoading">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Order ID</th>
+            <th>Status</th>
+            <th>Original Priority</th>
+            <th>Effective Priority</th>
+            <th>Waiting</th>
+            <th>Aging</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr *ngFor="let item of items; let i = index">
+
+            <!-- Rank -->
+            <td>
+              <span class="rank" [class.top]="i === 0">
+                {{ i + 1 }}
+              </span>
+            </td>
+
+            <!-- Order ID -->
+            <td class="order-id">#{{ item.order_id }}</td>
+
+            <!-- Status -->
+            <td>
+              <span class="status-badge" [class]="'status-' + item.status">
+                {{ item.status }}
+              </span>
+            </td>
+
+            <!-- Original Priority -->
+            <td>
+              <span class="priority-badge" [ngClass]="getPriorityClass(item.priority)">
+                {{ item.priority }}
+              </span>
+            </td>
+
+            <!-- Effective Priority (after aging) -->
+            <td>
+              <span class="priority-badge effective" [ngClass]="getPriorityClass(item.effective_priority)">
+                {{ item.effective_priority }}
+              </span>
+            </td>
+
+            <!-- Waiting Time -->
+            <td class="waiting">{{ getWaitingLabel(item.waiting_minutes) }}</td>
+
+            <!-- Aging indicator -->
+            <td>
+              <span class="aging-badge" *ngIf="hasAging(item)">
+                +{{ item.effective_priority - item.priority }} aged
+              </span>
+              <span class="no-aging" *ngIf="!hasAging(item)">—</span>
+            </td>
+
+            <!-- Action — Edit Priority -->
+            <td>
+              <!-- Edit form inline -->
+              <div class="edit-row" *ngIf="editingOrderId === item.order_id">
+                <input
+                  type="number"
+                  [(ngModel)]="newPriority"
+                  [name]="'p_' + item.order_id"
+                  min="0"
+                  max="100"
+                  class="priority-input"
+                />
+                <button class="btn-save" (click)="savePriority(item.order_id)" [disabled]="isUpdating">
+                  {{ isUpdating ? '...' : 'Save' }}
+                </button>
+                <button class="btn-cancel-edit" (click)="cancelEdit()">✕</button>
+              </div>
+
+              <!-- Edit button -->
+              <button
+                class="btn-edit"
+                (click)="startEdit(item)"
+                *ngIf="editingOrderId !== item.order_id"
+              >
+                ✏️ Edit
+              </button>
+            </td>
+
+          </tr>
+
+          <!-- Empty state -->
+          <tr *ngIf="items.length === 0">
+            <td colspan="8" class="empty">
+              No orders in queue. All orders are processed! 🎉
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <span class="legend-title">Priority Aging:</span>
+      Every 10 minutes of waiting → +1 effective priority (max 100).
+      This ensures no order waits forever.
+    </div>
+
+  </div>
+
+</div>

@@ -41,7 +41,7 @@ router = APIRouter(
 # POST /inventory/
 # Warehouse mein product ka stock add karo.
 # Agar row already hai to quantity badhao,
-# nahi hai to naya row banao.
+# nahi hai to naya row banao. 
 # Admin / Warehouse Manager / Inventory Staff
 # -------------------------------------------------
 @router.post(

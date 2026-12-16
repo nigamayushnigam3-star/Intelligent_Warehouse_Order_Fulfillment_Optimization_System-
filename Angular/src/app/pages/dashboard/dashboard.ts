@@ -70,6 +70,12 @@ export class DashboardComponent implements OnInit {
       roles: ['Admin', 'Warehouse Manager']
     },
     {
+      label: 'Queue',
+      icon:  '📋',
+      route: '/dashboard/queue',
+      roles: ['Admin', 'Warehouse Manager', 'Order Fulfillment Staff']
+    },
+    {
       label: 'Staff',
       icon:  '👥',
       route: '/dashboard/staff',
