@@ -1,26 +1,39 @@
 from datetime import datetime, timedelta, timezone
 import jwt
+import bcrypt
 from jwt.exceptions import InvalidTokenError
-from pwdlib import PasswordHash
 from app.core.config import settings
 
-# PASSWORD HASHING
-password_hash = PasswordHash.recommended()
+
+# -----------------------------------------------
+# PASSWORD HASHING — bcrypt (fast + secure)
+# cost factor 10 = ~100ms per hash (acceptable)
+# Argon2 was 1-3 seconds which made login slow
+# -----------------------------------------------
 
 def hash_password(password: str) -> str:
-    return password_hash.hash(password)
+    # Password ko bytes mein convert karo
+    pwd_bytes = password.encode("utf-8")
+    # Salt generate karo aur hash karo (cost=10)
+    salt = bcrypt.gensalt(rounds=10)
+    hashed = bcrypt.hashpw(pwd_bytes, salt)
+    return hashed.decode("utf-8")
 
 
-def verify_password(
-    plain_password: str,
-    hashed_password: str
-) -> bool:
-    return password_hash.verify(
-        plain_password,
-        hashed_password
-    )
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    # Plain password aur stored hash compare karo
+    try:
+        return bcrypt.checkpw(
+            plain_password.encode("utf-8"),
+            hashed_password.encode("utf-8")
+        )
+    except Exception:
+        return False
 
+
+# -----------------------------------------------
 # JWT TOKEN GENERATION
+# -----------------------------------------------
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(
@@ -30,15 +43,16 @@ def create_access_token(data: dict) -> str:
         "exp": expire,
         "iat": datetime.now(timezone.utc)
     })
-    token = jwt.encode(
+    return jwt.encode(
         to_encode,
         settings.SECRET_KEY,
         algorithm=settings.ALGORITHM
     )
-    return token
 
 
+# -----------------------------------------------
 # JWT TOKEN VERIFICATION
+# -----------------------------------------------
 def decode_access_token(token: str):
     try:
         if not token:
@@ -47,11 +61,9 @@ def decode_access_token(token: str):
             token,
             settings.SECRET_KEY,
             algorithms=[settings.ALGORITHM],
-            options={
-                "require": ["exp", "sub"]
-            }
+            options={"require": ["exp", "sub"]}
         )
         return payload
     except InvalidTokenError as error:
-        print("JWT Verification Error:", str(error))
-        return None
+        print("JWT Error:", str(error))
+        return None 

@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -16,7 +15,8 @@ from app.schemas.authentication import (
     LoginRequest,
     LoginResponse,
     UserResponse
-)
+) 
+
 
 from app.core.security import (
     hash_password,
@@ -24,18 +24,17 @@ from app.core.security import (
     create_access_token
 )
 
-from app.api.dependencies import get_current_user, require_roles
+from app.api.dependencies import get_current_user, require_roles 
 
 
 router = APIRouter(
     prefix="/auth",
     tags=["Authentication"]
 )
-
 admin_router = APIRouter(
     prefix="/admin",
     tags=["Admin"]
-)
+) 
 
 
 # COMMON REGISTRATION FUNCTION
@@ -123,9 +122,8 @@ def register_admin(
     user_data: AdminRegisterRequest,
     db: Session = Depends(get_db)
 ):
-    # Admin key verification
+    # Admin key verify karo — sirf sahi key wala register kar sakta hai
     ADMIN_SECRET_KEY = "726892"
-
     if user_data.admin_key != ADMIN_SECRET_KEY:
         raise HTTPException(
             status_code=403,
@@ -140,7 +138,6 @@ def register_admin(
         organization_name=user_data.organization_name,
         db=db
     )
-
 
 # 2. CUSTOMER REGISTRATION API
 @router.post(
@@ -224,8 +221,8 @@ def get_me(
         roles=current_user.roles
     )
 
-
 # ADMIN CREATE STAFF API
+
 @admin_router.post(
     "/create-staff",
     response_model=UserResponse,
@@ -267,6 +264,7 @@ def create_staff(
         )
 
     try:
+
         # Create staff account
         new_staff = User(
             tenant_id=current_user.tenant_id,

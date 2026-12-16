@@ -11,6 +11,7 @@ from app.api.product import router as product_router
 from app.api.inventory import router as inventory_router
 from app.api.order import router as order_router
 from app.api.allocation import router as allocation_router
+from app.api.queue import router as queue_router
 
 app = FastAPI(
     title="Intelligent Warehouse and Order Fulfillment Optimization System"
@@ -83,6 +84,9 @@ app.include_router(order_router)
 
 # Allocation Router
 app.include_router(allocation_router)
+
+# Queue Router
+app.include_router(queue_router)
 
 
 @app.get("/health")

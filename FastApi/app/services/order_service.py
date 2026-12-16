@@ -1,6 +1,4 @@
-# =============================================
 # ORDER SERVICE
-# =============================================
 # Business logic:
 #   1. create_order()     - idempotency check + order create
 #   2. update_status()    - state machine validate + event log
@@ -9,7 +7,7 @@
 # State Machine:
 #   pending → confirmed → processing → shipped → delivered
 #   (any stage) → cancelled
-# =============================================
+
 
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
@@ -23,10 +21,10 @@ from app.models.reservation import Reservation
 from app.models.inventory import Inventory
 
 
-# -------------------------------------------------
+
 # VALID STATE TRANSITIONS
 # Key = current status, Value = allowed next statuses
-# -------------------------------------------------
+
 VALID_TRANSITIONS: dict[str, list[str]] = {
     "pending":    ["confirmed", "cancelled"],
     "confirmed":  ["processing", "cancelled"],
@@ -37,9 +35,9 @@ VALID_TRANSITIONS: dict[str, list[str]] = {
 }
 
 
-# -------------------------------------------------
+
 # HELPER: Write event log
-# -------------------------------------------------
+
 def _log_event(
     db: Session,
     order_id: int,
@@ -124,7 +122,7 @@ def create_order(
     db.add(new_order)
     db.flush()   # order_id generate karo
 
-    # STEP 5: OrderItems create karo
+  
     for item in items:
         order_item = OrderItem(
             order_id=new_order.order_id,
@@ -134,7 +132,7 @@ def create_order(
         )
         db.add(order_item)
 
-    # STEP 6: Event log
+  
     _log_event(
         db,
         new_order.order_id,
@@ -147,9 +145,7 @@ def create_order(
     return new_order
 
 
-# -------------------------------------------------
-# UPDATE ORDER STATUS (State Machine)
-# -------------------------------------------------
+
 def update_order_status(
     db: Session,
     order_id: int,
@@ -163,7 +159,7 @@ def update_order_status(
     On cancelled  → release reservation automatically.
     """
 
-    # Order fetch karo with lock
+    
     order = (
         db.query(Order)
         .filter(Order.order_id == order_id)
@@ -176,7 +172,6 @@ def update_order_status(
 
     current_status = order.status
 
-    # State machine check
     allowed = VALID_TRANSITIONS.get(current_status, [])
     if new_status not in allowed:
         raise ValueError(
@@ -184,11 +179,11 @@ def update_order_status(
             f"Allowed transitions: {allowed if allowed else 'none (terminal state)'}"
         )
 
-    # Status update karo
+
     order.status     = new_status
     order.updated_at = datetime.now(timezone.utc)
 
-    # Event log
+    
     _log_event(
         db,
         order_id,
@@ -196,11 +191,11 @@ def update_order_status(
         f"Order status changed from '{current_status}' to '{new_status}'"
     )
 
-    # confirmed → stock reserve karo automatically
+   
     if new_status == "confirmed":
         _reserve_stock(db, order)
 
-    # cancelled → reservation release karo
+   
     if new_status == "cancelled":
         _release_stock(db, order_id)
 
@@ -209,9 +204,7 @@ def update_order_status(
     return order
 
 
-# -------------------------------------------------
-# INTERNAL: Reserve stock on confirm
-# -------------------------------------------------
+
 def _reserve_stock(db: Session, order: Order) -> None:
     from app.services.reservation_service import reserve_order_stock
     try:
@@ -225,9 +218,7 @@ def _reserve_stock(db: Session, order: Order) -> None:
         raise ValueError(f"Cannot confirm order: {str(e)}")
 
 
-# -------------------------------------------------
-# INTERNAL: Release reservation on cancel
-# -------------------------------------------------
+
 def _release_stock(db: Session, order_id: int) -> None:
     reservations = db.query(Reservation).filter(
         Reservation.order_id == order_id,
