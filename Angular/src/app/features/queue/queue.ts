@@ -11,7 +11,7 @@
 //   - Option to manually bump priority
 // =============================================
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { QueueService, QueueItem } from '../../core/services/queue.service';
@@ -40,7 +40,8 @@ export class QueueComponent implements OnInit {
 
   constructor(
     private queueService: QueueService,
-    private authService: AuthService
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -57,10 +58,12 @@ export class QueueComponent implements OnInit {
         this.items       = data.items;
         this.totalOrders = data.total_orders;
         this.isLoading   = false;
+        this.cdr.detectChanges();
       },
       error: () => {
         this.isLoading    = false;
         this.errorMessage = 'Failed to load queue.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -87,12 +90,14 @@ export class QueueComponent implements OnInit {
       next: (res) => {
         this.isUpdating     = false;
         this.editingOrderId = null;
-        this.updateMessage  = `Order #${orderId} priority updated!`;
-        this.loadQueue();  // refresh
+        this.updateMessage  = `✅ Order #${orderId} priority updated!`;
+        this.cdr.detectChanges();
+        this.loadQueue();
       },
       error: (err) => {
         this.isUpdating    = false;
         this.updateMessage = err.error?.detail ?? 'Update failed.';
+        this.cdr.detectChanges();
       }
     });
   }

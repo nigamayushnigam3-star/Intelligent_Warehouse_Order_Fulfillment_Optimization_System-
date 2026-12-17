@@ -1,0 +1,99 @@
+<!-- PRODUCT PAGE -->
+<div class="page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>📦 Products</h1>
+      <p>Manage your product catalog.</p>
+    </div>
+    <button class="btn-primary" (click)="openCreateForm()">+ Add Product</button>
+  </div>
+
+  <!-- Messages -->
+  <div class="success-box" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="error-box"   *ngIf="errorMessage">⚠️ {{ errorMessage }}</div>
+
+  <!-- Form -->
+  <div class="form-card" *ngIf="showForm">
+    <h2>{{ isEditing ? 'Edit Product' : 'Add New Product' }}</h2>
+
+    <form (ngSubmit)="onSubmit()" autocomplete="off">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>SKU</label>
+          <input type="text" [(ngModel)]="sku" name="psku"
+                 placeholder="e.g. PROD001" autocomplete="off"
+                 [disabled]="isEditing" />
+        </div>
+
+        <div class="form-group">
+          <label>Product Name</label>
+          <input type="text" [(ngModel)]="productName" name="pname"
+                 placeholder="e.g. Laptop" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Unit Price (₹)</label>
+          <input type="number" [(ngModel)]="unitPrice" name="pprice"
+                 placeholder="0" min="0" />
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" [(ngModel)]="description" name="pdesc"
+                 placeholder="Optional description" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="btn-primary">
+          {{ isEditing ? 'Update' : 'Create Product' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="isLoading">Loading products...</div>
+
+  <!-- Table -->
+  <div class="table-card" *ngIf="!isLoading">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#ID</th>
+            <th>SKU</th>
+            <th>Product Name</th>
+            <th>Description</th>
+            <th>Unit Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of products">
+            <td>#{{ p.product_id }}</td>
+            <td><span class="sku-badge">{{ p.sku }}</span></td>
+            <td class="bold">{{ p.product_name }}</td>
+            <td>{{ p.description ?? '—' }}</td>
+            <td class="price">₹{{ p.unit_price }}</td>
+            <td class="actions">
+              <button class="btn-edit"   (click)="openEditForm(p)">✏️ Edit</button>
+              <button class="btn-delete" (click)="onDelete(p)">🗑️ Delete</button>
+            </td>
+          </tr>
+          <tr *ngIf="products.length === 0">
+            <td colspan="6" class="empty">No products found. Add one!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

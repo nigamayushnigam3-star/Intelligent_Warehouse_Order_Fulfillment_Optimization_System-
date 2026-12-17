@@ -9,7 +9,7 @@
 //   - Fully / partially allocated
 // =============================================
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -36,7 +36,10 @@ export class AllocationComponent {
   // Result
   result: AllocationResult | null = null;
 
-  constructor(private allocationService: AllocationService) {}
+  constructor(
+    private allocationService: AllocationService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   // Run allocation
   onAllocate(): void {
@@ -55,10 +58,12 @@ export class AllocationComponent {
       next: (data) => {
         this.isLoading = false;
         this.result    = data;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.isLoading    = false;
         this.errorMessage = err.error?.detail ?? 'Allocation failed. Please try again.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -68,6 +73,7 @@ export class AllocationComponent {
     this.result       = null;
     this.orderId      = '';
     this.errorMessage = '';
+    this.cdr.detectChanges();
   }
 
   // Strategy badge text

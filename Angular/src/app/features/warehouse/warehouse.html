@@ -1,0 +1,92 @@
+<!-- WAREHOUSE PAGE -->
+<div class="page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>🏭 Warehouses</h1>
+      <p>Manage your warehouse locations.</p>
+    </div>
+    <button class="btn-primary" (click)="openCreateForm()">+ Add Warehouse</button>
+  </div>
+
+  <!-- Messages -->
+  <div class="success-box" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="error-box"   *ngIf="errorMessage">⚠️ {{ errorMessage }}</div>
+
+  <!-- Form -->
+  <div class="form-card" *ngIf="showForm">
+    <h2>{{ isEditing ? 'Edit Warehouse' : 'Add New Warehouse' }}</h2>
+
+    <form (ngSubmit)="onSubmit()" autocomplete="off">
+
+      <div class="form-group">
+        <label>Warehouse Name</label>
+        <input type="text" [(ngModel)]="name" name="wname"
+               placeholder="e.g. Delhi Warehouse" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label>Address</label>
+        <input type="text" [(ngModel)]="address" name="waddress"
+               placeholder="e.g. Delhi, India" autocomplete="off" />
+      </div>
+
+      <div class="form-group" *ngIf="isEditing">
+        <label>Status</label>
+        <select [(ngModel)]="status" name="wstatus">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="btn-primary">
+          {{ isEditing ? 'Update' : 'Create Warehouse' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="isLoading">Loading warehouses...</div>
+
+  <!-- Table -->
+  <div class="table-card" *ngIf="!isLoading">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#ID</th>
+            <th>Warehouse Name</th>
+            <th>Address</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let w of warehouses">
+            <td>#{{ w.warehouse_id }}</td>
+            <td class="bold">{{ w.warehouse_name }}</td>
+            <td>{{ w.address ?? '—' }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(w.status)">
+                {{ w.status }}
+              </span>
+            </td>
+            <td class="actions">
+              <button class="btn-edit"   (click)="openEditForm(w)">✏️ Edit</button>
+              <button class="btn-delete" (click)="onDelete(w)">🗑️ Delete</button>
+            </td>
+          </tr>
+          <tr *ngIf="warehouses.length === 0">
+            <td colspan="5" class="empty">No warehouses found. Create one!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

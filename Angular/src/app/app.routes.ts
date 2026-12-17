@@ -45,8 +45,10 @@ export const routes: Routes = [
       { path: 'warehouse-home', component: WarehouseHomeComponent },
       { path: 'inventory-home', component: InventoryHomeComponent },
       { path: 'fulfillment-home', component: FulfillmentHomeComponent },
-      { path: 'warehouses', component: PlaceholderComponent },
-      { path: 'products', component: PlaceholderComponent },
+      { path: 'warehouses', loadComponent: () =>
+          import('./features/warehouse/warehouse').then(m => m.WarehouseComponent) },
+      { path: 'products', loadComponent: () =>
+          import('./features/product/product').then(m => m.ProductComponent) },
       { path: 'staff', component: StaffComponent },
       {
         path: 'inventory',

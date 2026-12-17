@@ -1,21 +1,14 @@
 // =============================================
-// ORDERS COMPONENT
-// =============================================
-// 3 sections hain is page pe:
-//   1. Place Order form   — naya order banao
-//   2. Orders List        — apne saare orders
-//   3. Order Detail       — ek order ki full detail
-//                           + Reserve Stock button
+// ORDERS COMPONENT (Fixed)
 // =============================================
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   OrderService,
   Order,
-  OrderDetail,
-  OrderItem
+  OrderDetail
 } from '../../core/services/order.service';
 
 @Component({
@@ -27,46 +20,47 @@ import {
 })
 export class Orders implements OnInit {
 
-  // ---- Orders list ----
-  orders: Order[]       = [];
-  isLoadingList         = false;
-  listError             = '';
+  // Orders list
+  orders:        Order[] = [];
+  isLoadingList  = false;
+  listError      = '';
 
-  // ---- Place order form ----
-  showForm              = false;
-  warehouseId           = '';
-  priority              = '0';
-  // items — ek item ka ek row: product_id + quantity
+  // Place order form
+  showForm    = false;
+  warehouseId = '';
+  priority    = '0';
   formItems: { product_id: string; quantity: string }[] = [
     { product_id: '', quantity: '' }
   ];
-  isPlacing             = false;
-  placeError            = '';
-  placeSuccess          = '';
+  isPlacing     = false;
+  placeError    = '';
+  placeSuccess  = '';
 
-  // ---- Order detail ----
-  selectedOrder: OrderDetail | null = null;
-  isLoadingDetail       = false;
-  detailError           = '';
+  // Order detail panel
+  selectedOrder:   OrderDetail | null = null;
+  isLoadingDetail  = false;
+  detailError      = '';
 
-  // ---- Reserve stock ----
-  isReserving           = false;
-  reserveMessage        = '';
-  reserveError          = '';
+  // Reserve stock
+  isReserving     = false;
+  reserveMessage  = '';
+  reserveError    = '';
 
-  // ---- Cancel ----
-  isCancelling          = false;
-  cancelMessage         = '';
+  // Cancel
+  isCancelling   = false;
+  cancelMessage  = '';
 
-  constructor(private orderService: OrderService) {}
+  // ChangeDetectorRef — Angular ko manually update trigger karne ke liye
+  constructor(
+    private orderService: OrderService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadOrders();
   }
 
-  // -------------------------------------------------
-  // Load all orders
-  // -------------------------------------------------
+  // Load orders
   loadOrders(): void {
     this.isLoadingList = true;
     this.listError     = '';
@@ -75,50 +69,49 @@ export class Orders implements OnInit {
       next: (data) => {
         this.orders        = data;
         this.isLoadingList = false;
+        this.cdr.detectChanges();   // ← force UI update
       },
       error: () => {
         this.isLoadingList = false;
         this.listError     = 'Failed to load orders.';
+        this.cdr.detectChanges();
       }
     });
   }
 
-  // -------------------------------------------------
-  // Form — add one more item row
-  // -------------------------------------------------
+  // Add item row
   addItem(): void {
-    this.formItems.push({ product_id: '', quantity: '' });
+    this.formItems = [...this.formItems, { product_id: '', quantity: '' }];
   }
 
-  // Form — remove an item row
+  // Remove item row
   removeItem(index: number): void {
     if (this.formItems.length > 1) {
-      this.formItems.splice(index, 1);
+      this.formItems = this.formItems.filter((_, i) => i !== index);
     }
   }
 
-  // -------------------------------------------------
   // Place Order
-  // -------------------------------------------------
   placeOrder(): void {
-    // Simple validation
     if (!this.warehouseId) {
       this.placeError = 'Please enter Warehouse ID.';
+      this.cdr.detectChanges();
       return;
     }
 
     for (const item of this.formItems) {
       if (!item.product_id || !item.quantity) {
         this.placeError = 'Please fill all product fields.';
+        this.cdr.detectChanges();
         return;
       }
     }
 
-    this.isPlacing   = true;
-    this.placeError  = '';
+    this.isPlacing    = true;
+    this.placeError   = '';
     this.placeSuccess = '';
+    this.cdr.detectChanges();   // ← show "Placing..." immediately
 
-    // Unique key banao — timestamp use karo
     const idempotency_key = `order_${Date.now()}`;
 
     this.orderService.createOrder({
@@ -132,29 +125,24 @@ export class Orders implements OnInit {
     }).subscribe({
       next: (order) => {
         this.isPlacing    = false;
-        this.placeSuccess = `Order #${order.order_id} placed successfully!`;
+        this.placeSuccess = `✅ Order #${order.order_id} placed successfully!`;
         this.showForm     = false;
-        this.resetForm();
-        this.loadOrders(); // list refresh karo
+        this.warehouseId  = '';
+        this.priority     = '0';
+        this.formItems    = [{ product_id: '', quantity: '' }];
+        this.placeError   = '';
+        this.cdr.detectChanges();   // ← show success message
+        this.loadOrders();
       },
       error: (err) => {
         this.isPlacing  = false;
         this.placeError = err.error?.detail ?? 'Failed to place order.';
+        this.cdr.detectChanges();   // ← show error message
       }
     });
   }
 
-  // Reset form
-  resetForm(): void {
-    this.warehouseId = '';
-    this.priority    = '0';
-    this.formItems   = [{ product_id: '', quantity: '' }];
-    this.placeError  = '';
-  }
-
-  // -------------------------------------------------
   // View order detail
-  // -------------------------------------------------
   viewDetail(orderId: number): void {
     this.isLoadingDetail = true;
     this.detailError     = '';
@@ -162,33 +150,35 @@ export class Orders implements OnInit {
     this.reserveMessage  = '';
     this.reserveError    = '';
     this.cancelMessage   = '';
+    this.cdr.detectChanges();
 
     this.orderService.getOrderDetail(orderId).subscribe({
       next: (data) => {
         this.selectedOrder   = data;
         this.isLoadingDetail = false;
+        this.cdr.detectChanges();
       },
       error: () => {
         this.isLoadingDetail = false;
         this.detailError     = 'Failed to load order detail.';
+        this.cdr.detectChanges();
       }
     });
   }
 
   closeDetail(): void {
     this.selectedOrder = null;
+    this.cdr.detectChanges();
   }
 
-  // -------------------------------------------------
   // Reserve Stock
-  // Jab order confirm ho jaaye — stock lock karo
-  // -------------------------------------------------
   reserveStock(): void {
     if (!this.selectedOrder) return;
 
     this.isReserving    = true;
     this.reserveMessage = '';
     this.reserveError   = '';
+    this.cdr.detectChanges();
 
     this.orderService.reserveStock(
       this.selectedOrder.order_id,
@@ -196,41 +186,52 @@ export class Orders implements OnInit {
     ).subscribe({
       next: (res) => {
         this.isReserving    = false;
-        this.reserveMessage = res.message ?? 'Stock reserved successfully!';
+        this.reserveMessage = res.message ?? '✅ Stock reserved successfully!';
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.isReserving  = false;
         this.reserveError = err.error?.detail ?? 'Reservation failed.';
+        this.cdr.detectChanges();
       }
     });
   }
 
-  // -------------------------------------------------
+  // Reset form fields
+  resetForm(): void {
+    this.warehouseId  = '';
+    this.priority     = '0';
+    this.formItems    = [{ product_id: '', quantity: '' }];
+    this.placeError   = '';
+    this.placeSuccess = '';
+    this.cdr.detectChanges();
+  }
+
   // Cancel Order
-  // -------------------------------------------------
   cancelOrder(orderId: number): void {
-    if (!confirm('Are you sure you want to cancel this order?')) return;
+    if (!confirm('Cancel this order?')) return;
 
     this.isCancelling  = true;
     this.cancelMessage = '';
+    this.cdr.detectChanges();
 
     this.orderService.cancelOrder(orderId).subscribe({
       next: () => {
         this.isCancelling  = false;
-        this.cancelMessage = 'Order cancelled successfully.';
+        this.cancelMessage = '✅ Order cancelled.';
         this.selectedOrder = null;
+        this.cdr.detectChanges();
         this.loadOrders();
       },
       error: (err) => {
         this.isCancelling  = false;
         this.cancelMessage = err.error?.detail ?? 'Cancel failed.';
+        this.cdr.detectChanges();
       }
     });
   }
 
-  // -------------------------------------------------
-  // Status badge color helper
-  // -------------------------------------------------
+  // Status badge class
   getStatusClass(status: string): string {
     const map: Record<string, string> = {
       pending:    'status-pending',

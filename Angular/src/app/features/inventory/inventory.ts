@@ -5,7 +5,7 @@
 // CRUD: List, Add Stock, Update, Delete
 // =============================================
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -43,7 +43,10 @@ export class Inventory implements OnInit {
     available_quantity: 0
   };
 
-  constructor(private inventoryService: InventoryService) {}
+  constructor(
+    private inventoryService: InventoryService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadInventory();
@@ -65,10 +68,12 @@ export class Inventory implements OnInit {
       next: (data) => {
         this.inventoryItems = data;
         this.isLoading = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.isLoading = false;
         this.errorMessage = 'Failed to load inventory. Please try again.';
+        this.cdr.detectChanges();
       }
     });
   }

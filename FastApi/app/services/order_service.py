@@ -11,7 +11,6 @@
 
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
-
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.order_event import OrderEvent
@@ -78,17 +77,24 @@ def create_order(
     if existing:
         return existing   # duplicate request — same order return
 
-    # STEP 2: Warehouse is tenant ka hai?
-    warehouse = db.query(Warehouse).filter(
-        Warehouse.warehouse_id == warehouse_id,
-        Warehouse.tenant_id == tenant_id
-    ).first()
+    # STEP 2: Warehouse exist karta hai?
+    # Customer ka tenant_id NULL hota hai — isliye sirf warehouse_id check karo
+    # Admin/Staff ke liye tenant bhi match karo
+    if tenant_id is None:
+        # Customer — koi bhi active warehouse use kar sakta hai
+        warehouse = db.query(Warehouse).filter(
+            Warehouse.warehouse_id == warehouse_id,
+            Warehouse.status == "active"
+        ).first()
+    else:
+        # Admin/Staff — sirf apne tenant ka warehouse
+        warehouse = db.query(Warehouse).filter(
+            Warehouse.warehouse_id == warehouse_id,
+            Warehouse.tenant_id == tenant_id
+        ).first()
 
     if not warehouse:
-        raise ValueError("Warehouse not found or not in your organization")
-
-    if warehouse.status != "active":
-        raise ValueError("Warehouse is not active")
+        raise ValueError("Warehouse not found or not active")
 
     # STEP 3: Validate products aur unit prices nikalo
     if not items:
@@ -96,10 +102,17 @@ def create_order(
 
     product_ids = [item["product_id"] for item in items]
 
-    products = db.query(Product).filter(
-        Product.product_id.in_(product_ids),
-        Product.tenant_id == tenant_id
-    ).all()
+    # Customer ka tenant_id NULL hota hai
+    # Customer kisi bhi tenant ka product order kar sakta hai
+    if tenant_id is None:
+        products = db.query(Product).filter(
+            Product.product_id.in_(product_ids)
+        ).all()
+    else:
+        products = db.query(Product).filter(
+            Product.product_id.in_(product_ids),
+            Product.tenant_id == tenant_id
+        ).all()
 
     # Sab products mile?
     found_ids = {p.product_id for p in products}

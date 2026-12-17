@@ -27,7 +27,7 @@ def seed_roles():
                 new_role = Role(
                     role_name=role_data["role_name"],
                     description=role_data["description"]
-                )
+                ) 
                 db.add(new_role)
                 print(f"  ✅ Inserted: {role_data['role_name']}")
                 inserted += 1
