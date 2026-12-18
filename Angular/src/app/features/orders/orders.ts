@@ -1,15 +1,17 @@
 // =============================================
-// ORDERS COMPONENT (Fixed)
+// ORDERS COMPONENT (Fixed + WebSocket)
 // =============================================
 
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import {
   OrderService,
   Order,
   OrderDetail
 } from '../../core/services/order.service';
+import { WebSocketService, WsOrderEvent } from '../../core/services/websocket.service';
 
 @Component({
   selector: 'app-orders',
@@ -18,7 +20,7 @@ import {
   templateUrl: './orders.html',
   styleUrl: './orders.scss'
 })
-export class Orders implements OnInit {
+export class Orders implements OnInit, OnDestroy {
 
   // Orders list
   orders:        Order[] = [];
@@ -50,14 +52,57 @@ export class Orders implements OnInit {
   isCancelling   = false;
   cancelMessage  = '';
 
+  // WebSocket
+  wsConnected   = false;
+  wsNotification = '';   // live notification message
+  private wsSub: Subscription | null = null;
+
   // ChangeDetectorRef — Angular ko manually update trigger karne ke liye
   constructor(
     private orderService: OrderService,
+    private wsService: WebSocketService,
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     this.loadOrders();
+    this.connectWebSocket();
+  }
+
+  // WebSocket connect karo — real-time updates
+  connectWebSocket(): void {
+    // Connection status track karo
+    this.wsService.connected$.subscribe(status => {
+      this.wsConnected = status;
+      this.cdr.detectChanges();
+    });
+
+    // Order events sunno
+    this.wsSub = this.wsService.messages$.subscribe((event: WsOrderEvent) => {
+      if (event.type === 'order_update') {
+        // Live notification dikhao
+        this.wsNotification = `🔔 Order #${event.order_id} → ${event.status}`;
+        this.cdr.detectChanges();
+
+        // Orders list refresh karo
+        this.loadOrders();
+
+        // Agar yahi order detail panel mein khula hai to woh bhi refresh karo
+        if (this.selectedOrder?.order_id === event.order_id) {
+          this.viewDetail(event.order_id!);
+        }
+
+        // 5 seconds baad notification clear karo
+        setTimeout(() => {
+          this.wsNotification = '';
+          this.cdr.detectChanges();
+        }, 5000);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.wsSub?.unsubscribe();
   }
 
   // Load orders

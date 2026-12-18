@@ -7,9 +7,21 @@
       <h1>🛒 Orders</h1>
       <p>Place new orders and track their status.</p>
     </div>
-    <button class="btn-primary" (click)="showForm = !showForm">
-      {{ showForm ? 'Close Form' : '+ Place New Order' }}
-    </button>
+    <div class="header-right">
+      <!-- WebSocket connection status -->
+      <div class="ws-status" [class.connected]="wsConnected" [class.disconnected]="!wsConnected">
+        <span class="ws-dot"></span>
+        {{ wsConnected ? 'Live' : 'Offline' }}
+      </div>
+      <button class="btn-primary" (click)="showForm = !showForm">
+        {{ showForm ? 'Close Form' : '+ Place New Order' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Live WebSocket Notification -->
+  <div class="ws-notification" *ngIf="wsNotification">
+    {{ wsNotification }}
   </div>
 
   <!-- Success message after placing order -->
