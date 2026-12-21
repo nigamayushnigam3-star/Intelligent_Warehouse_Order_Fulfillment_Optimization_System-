@@ -1,0 +1,153 @@
+<!-- PAYMENT PAGE -->
+<div class="payment-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>💳 Payment Simulation</h1>
+      <p>Simulate payment success/failure and manage reservation expiry.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+
+    <!-- LEFT: Payment Simulation -->
+    <div class="col">
+
+      <div class="card">
+        <h2>💳 Simulate Payment</h2>
+        <p class="card-hint">Enter order ID and choose result to simulate payment processing.</p>
+
+        <!-- Form — only show when no result yet -->
+        <div *ngIf="!simResult">
+          <div class="form-group">
+            <label>Order ID</label>
+            <input type="number" [(ngModel)]="orderId" name="oid"
+                   placeholder="e.g. 5" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label>Payment Result</label>
+            <div class="result-btns">
+              <button
+                class="result-btn success-btn"
+                [class.selected]="paymentResult === 'success'"
+                (click)="paymentResult = 'success'"
+              >✅ Success</button>
+              <button
+                class="result-btn failure-btn"
+                [class.selected]="paymentResult === 'failure'"
+                (click)="paymentResult = 'failure'"
+              >❌ Failure</button>
+            </div>
+          </div>
+
+          <div class="error-box" *ngIf="simError">⚠️ {{ simError }}</div>
+
+          <button class="btn-primary" (click)="onSimulate()" [disabled]="isSimulating">
+            {{ isSimulating ? 'Processing...' : '▶ Process Payment' }}
+          </button>
+        </div>
+
+        <!-- ===== RECOVERY FEEDBACK ===== -->
+        <!-- SUCCESS result -->
+        <div class="feedback-card success-card" *ngIf="simResult?.success">
+          <div class="feedback-icon">✅</div>
+          <div class="feedback-title">Payment Successful!</div>
+          <div class="feedback-msg">{{ simResult?.message }}</div>
+          <div class="feedback-details">
+            <div class="detail-item">
+              <span class="detail-label">Amount</span>
+              <span class="detail-value">₹{{ simResult?.payment?.amount }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Transaction</span>
+              <span class="detail-value txn">{{ simResult?.payment?.transaction_reference }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Order Status</span>
+              <span class="detail-value status confirmed">{{ simResult?.order_status }}</span>
+            </div>
+          </div>
+          <button class="btn-reset" (click)="resetSimulation()">New Payment</button>
+        </div>
+
+        <!-- FAILURE result -->
+        <div class="feedback-card failure-card" *ngIf="simResult && !simResult.success">
+          <div class="feedback-icon">❌</div>
+          <div class="feedback-title">Payment Failed</div>
+          <div class="feedback-msg">{{ simResult?.message }}</div>
+          <div class="feedback-details">
+            <div class="detail-item">
+              <span class="detail-label">Order Status</span>
+              <span class="detail-value status cancelled">{{ simResult?.order_status }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Stock</span>
+              <span class="detail-value">Released back to inventory ✅</span>
+            </div>
+          </div>
+          <div class="recovery-actions">
+            <button class="btn-retry" (click)="resetSimulation()">🔄 Try Again</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Expiry Management -->
+    <div class="col">
+
+      <!-- Set Expiry -->
+      <div class="card">
+        <h2>⏰ Set Reservation Expiry</h2>
+        <p class="card-hint">Set expiry time on an order's reservation. After expiry, stock auto-releases.</p>
+
+        <div class="form-group">
+          <label>Order ID</label>
+          <input type="number" [(ngModel)]="expiryOrderId" name="eoid"
+                 placeholder="e.g. 5" autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <label>Expires in (minutes)</label>
+          <input type="number" [(ngModel)]="expiryMinutes" name="emin"
+                 placeholder="15" min="1" autocomplete="off" />
+        </div>
+
+        <div class="success-box" *ngIf="expirySetMsg">{{ expirySetMsg }}</div>
+        <div class="error-box"   *ngIf="expirySetError">⚠️ {{ expirySetError }}</div>
+
+        <button class="btn-primary" (click)="onSetExpiry()" [disabled]="isSettingExpiry">
+          {{ isSettingExpiry ? 'Setting...' : '⏰ Set Expiry' }}
+        </button>
+      </div>
+
+      <!-- Check Expiry -->
+      <div class="card">
+        <h2>🔍 Check Expired Reservations</h2>
+        <p class="card-hint">Scan all reservations and release any that have expired.</p>
+
+        <button class="btn-primary" (click)="onCheckExpiry()" [disabled]="isCheckingExpiry">
+          {{ isCheckingExpiry ? 'Checking...' : '🔍 Check & Release Expired' }}
+        </button>
+
+        <!-- Result -->
+        <div class="expiry-result" *ngIf="expiryCheckResult">
+          <div class="expiry-row">
+            <span class="expiry-label">Checked</span>
+            <span class="expiry-value">{{ expiryCheckResult.checked }}</span>
+          </div>
+          <div class="expiry-row">
+            <span class="expiry-label">Released</span>
+            <span class="expiry-value amber">{{ expiryCheckResult.expired }}</span>
+          </div>
+          <div class="expiry-msg">{{ expiryCheckResult.message }}</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

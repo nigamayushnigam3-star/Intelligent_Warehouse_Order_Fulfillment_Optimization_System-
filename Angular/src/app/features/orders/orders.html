@@ -234,6 +234,31 @@
         <!-- Actions -->
         <div class="detail-actions">
 
+          <!-- PAY NOW button — sirf pending order pe dikhega -->
+          <div *ngIf="selectedOrder.status === 'pending'">
+            <div class="pay-section">
+              <div class="pay-title">💳 Payment</div>
+              <div class="pay-btns">
+                <button
+                  class="btn-pay-success"
+                  (click)="payNow('success')"
+                  [disabled]="isPaying"
+                >
+                  {{ isPaying ? 'Processing...' : '✅ Pay Now' }}
+                </button>
+                <button
+                  class="btn-pay-fail"
+                  (click)="payNow('failure')"
+                  [disabled]="isPaying"
+                >
+                  ❌ Simulate Failure
+                </button>
+              </div>
+              <div class="success-box" *ngIf="payMessage">{{ payMessage }}</div>
+              <div class="error-box"   *ngIf="payError">⚠️ {{ payError }}</div>
+            </div>
+          </div>
+
           <!-- Reserve Stock button — sirf pending/confirmed pe dikhega -->
           <div *ngIf="selectedOrder.status === 'pending' || selectedOrder.status === 'confirmed'">
             <button

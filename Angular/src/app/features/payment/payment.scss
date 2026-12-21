@@ -1,0 +1,149 @@
+/* PAYMENT PAGE */
+.payment-page { max-width: 960px; }
+
+.page-header {
+  margin-bottom: 24px;
+  h1 { font-size: 24px; font-weight: 800; color: #F8FAFC; margin-bottom: 4px; }
+  p  { font-size: 14px; color: #94A3B8; }
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.col { display: flex; flex-direction: column; gap: 16px; }
+
+.card {
+  background: #1E293B;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 22px;
+  h2 { font-size: 16px; font-weight: 700; color: #F8FAFC; margin-bottom: 6px; }
+}
+
+.card-hint { font-size: 12px; color: #94A3B8; margin-bottom: 16px; line-height: 1.5; }
+
+/* Form */
+.form-group {
+  margin-bottom: 14px;
+  label {
+    display: block; font-size: 11px; font-weight: 600; color: #94A3B8;
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+  }
+  input {
+    width: 100%; padding: 10px 13px; background: #334155;
+    border: 1px solid #475569; border-radius: 8px;
+    font-size: 14px; color: #F8FAFC;
+    &:focus { outline: none; border-color: #F59E0B; }
+  }
+}
+
+/* Result buttons */
+.result-btns { display: flex; gap: 10px; }
+
+.result-btn {
+  flex: 1; padding: 10px; border-radius: 8px; border: 2px solid transparent;
+  font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+
+.success-btn {
+  background: rgba(16,185,129,0.1); color: #6EE7B7;
+  border-color: rgba(16,185,129,0.2);
+  &.selected { background: rgba(16,185,129,0.25); border-color: #10B981; }
+}
+
+.failure-btn {
+  background: rgba(239,68,68,0.1); color: #FCA5A5;
+  border-color: rgba(239,68,68,0.2);
+  &.selected { background: rgba(239,68,68,0.25); border-color: #EF4444; }
+}
+
+/* Alerts */
+.success-box {
+  background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3);
+  border-radius: 8px; color: #6EE7B7; font-size: 12px; padding: 10px 13px; margin-bottom: 14px;
+}
+.error-box {
+  background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 8px; color: #FCA5A5; font-size: 12px; padding: 10px 13px; margin-bottom: 14px;
+}
+
+/* Feedback cards */
+.feedback-card {
+  border-radius: 12px; padding: 20px; text-align: center;
+  margin-top: 4px;
+}
+
+.success-card {
+  background: rgba(16,185,129,0.08);
+  border: 2px solid rgba(16,185,129,0.3);
+}
+
+.failure-card {
+  background: rgba(239,68,68,0.08);
+  border: 2px solid rgba(239,68,68,0.3);
+}
+
+.feedback-icon { font-size: 36px; margin-bottom: 10px; }
+
+.feedback-title {
+  font-size: 18px; font-weight: 800; color: #F8FAFC; margin-bottom: 8px;
+}
+
+.feedback-msg {
+  font-size: 13px; color: #94A3B8; margin-bottom: 16px; line-height: 1.6;
+}
+
+.feedback-details {
+  display: flex; flex-direction: column; gap: 8px;
+  text-align: left; margin-bottom: 16px;
+}
+
+.detail-item { display: flex; justify-content: space-between; align-items: center; }
+.detail-label { font-size: 12px; color: #94A3B8; }
+.detail-value { font-size: 13px; font-weight: 600; color: #F8FAFC; }
+.txn { font-size: 11px; color: #F59E0B; font-family: monospace; }
+
+.status {
+  padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700;
+  &.confirmed { background: rgba(16,185,129,0.15); color: #6EE7B7; }
+  &.cancelled { background: rgba(239,68,68,0.15);  color: #FCA5A5; }
+}
+
+.recovery-actions { display: flex; gap: 10px; justify-content: center; }
+
+.btn-retry {
+  background: rgba(245,158,11,0.1); color: #F59E0B;
+  border: 1px solid rgba(245,158,11,0.3); border-radius: 8px;
+  padding: 9px 20px; font-size: 14px; font-weight: 700; cursor: pointer;
+  &:hover { background: rgba(245,158,11,0.2); }
+}
+
+.btn-reset {
+  background: #334155; color: #94A3B8; border: 1px solid #475569;
+  border-radius: 8px; padding: 9px 20px; font-size: 14px; font-weight: 600; cursor: pointer;
+  &:hover { color: #F8FAFC; }
+}
+
+/* Expiry result */
+.expiry-result {
+  margin-top: 14px; background: #0F172A; border-radius: 10px;
+  padding: 14px; border: 1px solid #334155;
+}
+
+.expiry-row {
+  display: flex; justify-content: space-between; margin-bottom: 6px;
+}
+
+.expiry-label { font-size: 13px; color: #94A3B8; }
+.expiry-value { font-size: 16px; font-weight: 800; color: #F8FAFC; }
+.expiry-value.amber { color: #F59E0B; }
+.expiry-msg { font-size: 12px; color: #94A3B8; margin-top: 8px; line-height: 1.5; }
+
+/* Responsive */
+@media (max-width: 700px) {
+  .two-col { grid-template-columns: 1fr; }
+}
