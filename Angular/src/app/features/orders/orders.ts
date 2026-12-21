@@ -12,6 +12,7 @@ import {
   OrderDetail
 } from '../../core/services/order.service';
 import { WebSocketService, WsOrderEvent } from '../../core/services/websocket.service';
+import { PaymentService } from '../../core/services/payment.service';
 
 @Component({
   selector: 'app-orders',
@@ -52,6 +53,11 @@ export class Orders implements OnInit, OnDestroy {
   isCancelling   = false;
   cancelMessage  = '';
 
+  // Pay Now
+  isPaying    = false;
+  payMessage  = '';
+  payError    = '';
+
   // WebSocket
   wsConnected   = false;
   wsNotification = '';   // live notification message
@@ -61,6 +67,7 @@ export class Orders implements OnInit, OnDestroy {
   constructor(
     private orderService: OrderService,
     private wsService: WebSocketService,
+    private paymentService: PaymentService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -276,6 +283,32 @@ export class Orders implements OnInit, OnDestroy {
     });
   }
 
+  // PAY NOW
+  payNow(result: 'success' | 'failure'): void {
+    if (!this.selectedOrder) return;
+    this.isPaying   = true;
+    this.payMessage = '';
+    this.payError   = '';
+    this.cdr.detectChanges();
+
+    this.paymentService.simulate(this.selectedOrder.order_id, result).subscribe({
+      next: (res) => {
+        this.isPaying   = false;
+        this.payMessage = res.success
+          ? `✅ Payment successful! Order confirmed. TXN: ${res.payment.transaction_reference}`
+          : `❌ Payment failed. Order cancelled. Stock released.`;
+        this.cdr.detectChanges();
+        this.loadOrders();
+        if (this.selectedOrder) this.viewDetail(this.selectedOrder.order_id);
+      },
+      error: (err) => {
+        this.isPaying = false;
+        this.payError = err.error?.detail ?? 'Payment failed. Try again.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   // Status badge class
   getStatusClass(status: string): string {
     const map: Record<string, string> = {
@@ -289,3 +322,4 @@ export class Orders implements OnInit, OnDestroy {
     return map[status] ?? 'status-pending';
   }
 }
+

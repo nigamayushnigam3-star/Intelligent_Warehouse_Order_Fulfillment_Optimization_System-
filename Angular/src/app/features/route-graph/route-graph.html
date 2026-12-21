@@ -1,0 +1,185 @@
+<!-- ROUTE GRAPH PAGE -->
+<div class="route-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>🗺️ Route Graph</h1>
+      <p>Visualize warehouse delivery network. Find shortest paths and manage blocked routes.</p>
+    </div>
+    <button class="btn-refresh" (click)="loadGraph()">🔄 Reload</button>
+  </div>
+
+  <!-- Messages -->
+  <div class="success-box" *ngIf="successMessage">✅ {{ successMessage }}</div>
+  <div class="error-box"   *ngIf="errorMessage">⚠️ {{ errorMessage }}</div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="isLoading">Loading route graph...</div>
+
+  <div *ngIf="!isLoading" class="content-grid">
+
+    <!-- LEFT: SVG Graph -->
+    <div class="graph-card">
+      <div class="graph-title">Route Network</div>
+
+      <!-- Legend -->
+      <div class="legend">
+        <span class="legend-item"><span class="dot warehouse"></span> Warehouse</span>
+        <span class="legend-item"><span class="dot hub"></span> Hub</span>
+        <span class="legend-item"><span class="dot customer"></span> Customer</span>
+        <span class="legend-item"><span class="line normal"></span> Route</span>
+        <span class="legend-item"><span class="line blocked"></span> Blocked</span>
+        <span class="legend-item"><span class="line path"></span> Shortest Path</span>
+      </div>
+
+      <!-- SVG Canvas -->
+      <div class="svg-wrapper">
+        <svg [attr.width]="svgWidth" [attr.height]="svgHeight" class="route-svg">
+
+          <!-- EDGES -->
+          <g *ngFor="let edge of svgEdges">
+            <!-- Edge line -->
+            <line
+              [attr.x1]="edge.x1" [attr.y1]="edge.y1"
+              [attr.x2]="edge.x2" [attr.y2]="edge.y2"
+              [attr.stroke]="getEdgeColor(edge)"
+              [attr.stroke-width]="getEdgeWidth(edge)"
+              stroke-linecap="round"
+            />
+            <!-- Distance label -->
+            <text
+              [attr.x]="edge.midX"
+              [attr.y]="edge.midY - 6"
+              text-anchor="middle"
+              class="edge-label"
+              [class.path-label]="edge.isPath"
+            >{{ edge.edge.distance }}km</text>
+          </g>
+
+          <!-- NODES -->
+          <g *ngFor="let node of svgNodes" class="node-group">
+            <!-- Node circle -->
+            <circle
+              [attr.cx]="node.x"
+              [attr.cy]="node.y"
+              r="28"
+              [attr.fill]="isNodeInPath(node.location.location_id) ? '#F59E0B' : '#1E293B'"
+              [attr.stroke]="node.color"
+              stroke-width="2.5"
+            />
+
+            <!-- Node icon -->
+            <text
+              [attr.x]="node.x"
+              [attr.y]="node.y + 5"
+              text-anchor="middle"
+              font-size="16"
+            >{{ node.icon }}</text>
+
+            <!-- Node label below -->
+            <text
+              [attr.x]="node.x"
+              [attr.y]="node.y + 46"
+              text-anchor="middle"
+              class="node-label"
+              [class.path-node-label]="isNodeInPath(node.location.location_id)"
+            >{{ shortName(node.location.location_name) }}</text>
+
+            <!-- Location ID badge -->
+            <text
+              [attr.x]="node.x + 20"
+              [attr.y]="node.y - 18"
+              text-anchor="middle"
+              class="node-id"
+            >ID:{{ node.location.location_id }}</text>
+          </g>
+
+        </svg>
+      </div>
+    </div>
+
+    <!-- RIGHT: Controls -->
+    <div class="controls-col">
+
+      <!-- Shortest Path Finder -->
+      <div class="control-card">
+        <h3>🔍 Find Shortest Path</h3>
+
+        <div class="form-group">
+          <label>Source Location ID</label>
+          <select [(ngModel)]="sourceId" name="src">
+            <option value="">Select source</option>
+            <option *ngFor="let loc of locations" [value]="loc.location_id">
+              {{ loc.location_id }} — {{ loc.location_name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Destination Location ID</label>
+          <select [(ngModel)]="destId" name="dst">
+            <option value="">Select destination</option>
+            <option *ngFor="let loc of locations" [value]="loc.location_id">
+              {{ loc.location_id }} — {{ loc.location_name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" (click)="findPath()" [disabled]="isSearching">
+            {{ isSearching ? 'Finding...' : '▶ Find Path' }}
+          </button>
+          <button class="btn-clear" (click)="clearPath()" *ngIf="pathResult">Clear</button>
+        </div>
+
+        <!-- Path Result -->
+        <div class="path-result" *ngIf="pathResult">
+          <div class="result-header" [class.not-found]="!pathResult.found">
+            {{ pathResult.found ? '✅ Path Found' : '❌ No Path' }}
+          </div>
+          <p class="result-msg">{{ pathResult.message }}</p>
+
+          <div class="path-steps" *ngIf="pathResult.found">
+            <div class="path-step" *ngFor="let step of pathResult.path; let i = index">
+              <span class="step-num">{{ i + 1 }}</span>
+              <span class="step-name">{{ step.location_name }}</span>
+              <span class="step-dist" *ngIf="i > 0">+{{ step.distance_from_prev }}km</span>
+            </div>
+            <div class="path-total">
+              Total: <strong>{{ pathResult.total_distance }} km</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edge Management -->
+      <div class="control-card">
+        <h3>🚧 Manage Routes</h3>
+        <p class="card-hint">Block a route to simulate road closure. Dijkstra will auto-reroute.</p>
+
+        <div class="edge-list">
+          <div class="edge-item" *ngFor="let edge of edges">
+            <div class="edge-info">
+              <span class="edge-id">Edge #{{ edge.edge_id }}</span>
+              <span class="edge-route">
+                Loc {{ edge.source_location_id }} → Loc {{ edge.destination_location_id }}
+              </span>
+              <span class="edge-dist">{{ edge.distance }}km</span>
+            </div>
+            <button
+              class="btn-toggle"
+              [class.btn-block]="!edge.is_blocked"
+              [class.btn-unblock]="edge.is_blocked"
+              (click)="toggleBlock(edge)"
+            >
+              {{ edge.is_blocked ? '🟢 Unblock' : '🔴 Block' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

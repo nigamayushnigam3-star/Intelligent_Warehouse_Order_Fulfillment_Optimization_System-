@@ -74,6 +74,16 @@ export const routes: Routes = [
         path: 'queue',
         loadComponent: () =>
           import('./features/queue/queue').then(m => m.QueueComponent)
+      },
+      {
+        path: 'routes',
+        loadComponent: () =>
+          import('./features/route-graph/route-graph').then(m => m.RouteGraphComponent)
+      },
+      {
+        path: 'payment',
+        loadComponent: () =>
+          import('./features/payment/payment').then(m => m.PaymentComponent)
       }
     ]
   },
