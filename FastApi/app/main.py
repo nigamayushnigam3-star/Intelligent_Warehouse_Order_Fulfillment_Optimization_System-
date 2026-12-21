@@ -13,6 +13,7 @@ from app.api.order import router as order_router
 from app.api.allocation import router as allocation_router
 from app.api.queue import router as queue_router
 from app.api.route import router as route_router
+from app.api.websocket import router as websocket_router
 
 app = FastAPI(
     title="Intelligent Warehouse and Order Fulfillment Optimization System"
@@ -91,6 +92,9 @@ app.include_router(queue_router)
 
 # Route / Dijkstra Router
 app.include_router(route_router)
+
+# WebSocket Router
+app.include_router(websocket_router)
 
 
 @app.get("/health")

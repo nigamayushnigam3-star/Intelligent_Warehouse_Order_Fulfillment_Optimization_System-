@@ -155,6 +155,14 @@ def create_order(
 
     db.commit()
     db.refresh(new_order)
+
+    # Broadcast new order event
+    _broadcast_order_event(
+        order_id=new_order.order_id,
+        status="pending",
+        previous_status="none"
+    )
+
     return new_order
 
 
@@ -196,7 +204,6 @@ def update_order_status(
     order.status     = new_status
     order.updated_at = datetime.now(timezone.utc)
 
-    
     _log_event(
         db,
         order_id,
@@ -204,16 +211,22 @@ def update_order_status(
         f"Order status changed from '{current_status}' to '{new_status}'"
     )
 
-   
     if new_status == "confirmed":
         _reserve_stock(db, order)
 
-   
     if new_status == "cancelled":
         _release_stock(db, order_id)
 
     db.commit()
     db.refresh(order)
+
+    # WebSocket broadcast — saare connected clients ko notify karo
+    _broadcast_order_event(
+        order_id=order_id,
+        status=new_status,
+        previous_status=current_status
+    )
+
     return order
 
 
@@ -251,3 +264,40 @@ def _release_stock(db: Session, order_id: int) -> None:
 
         reservation.status     = "released"
         reservation.release_at = datetime.now(timezone.utc)
+
+
+# -------------------------------------------------
+# WEBSOCKET BROADCAST HELPER
+# Order status change hone pe saare clients ko notify karo
+# asyncio.run() use karo kyunki order_service sync hai
+# -------------------------------------------------
+def _broadcast_order_event(
+    order_id: int,
+    status: str,
+    previous_status: str
+) -> None:
+    """
+    WebSocket ke zariye order event broadcast karo.
+    Silently fail hota hai agar koi connection nahi hai.
+    """
+    import asyncio
+    from app.websocket.connection_manager import manager
+
+    event = {
+        "type":            "order_update",
+        "order_id":        order_id,
+        "status":          status,
+        "previous_status": previous_status,
+        "message":         f"Order #{order_id} status changed to '{status}'"
+    }
+
+    # Async broadcast ko sync context se call karo
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_running():
+            # FastAPI async context mein hain — create_task use karo
+            asyncio.ensure_future(manager.broadcast(event))
+        else:
+            loop.run_until_complete(manager.broadcast(event))
+    except Exception:
+        pass   # broadcast fail hone pe order service affect na ho
