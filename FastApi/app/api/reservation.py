@@ -1,14 +1,3 @@
-# =============================================
-# RESERVATION API
-# =============================================
-# Endpoints:
-#   POST  /reservations/reserve              → Atomically reserve stock for an order
-#   POST  /reservations/release/{order_id}   → Release reservation (undo stock lock)
-#   GET   /reservations/{order_id}           → Check reservation status of an order
-#
-# Auth: JWT required on all endpoints
-# =============================================
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone
@@ -31,14 +20,6 @@ router = APIRouter(
     tags=["Reservations"]
 ) 
 
-
-# -------------------------------------------------
-# RESERVE STOCK
-# POST /reservations/reserve
-# Atomically lock stock for an order using
-# SELECT FOR UPDATE row locking.
-# Auth: Admin / Warehouse Manager
-# -------------------------------------------------
 @router.post(
     "/reserve",
     status_code=status.HTTP_201_CREATED
@@ -69,23 +50,6 @@ def reserve_stock(
             detail="Stock reservation failed. Please try again."
         )
 
-
-# -------------------------------------------------
-# RELEASE RESERVATION
-# POST /reservations/release/{order_id}
-# Jab order cancel ho ya reservation expire ho —
-# stock wapas inventory mein daal do.
-#
-# Steps:
-#   1. Order ke saare active reservations dhundho
-#   2. Har reservation ke liye:
-#      - available_quantity badhao
-#      - reserved_quantity ghatao
-#      - reservation status = 'released'
-#   3. Sab kuch ek atomic commit mein
-#
-# Auth: Admin / Warehouse Manager
-# -------------------------------------------------
 @router.post(
     "/release/{order_id}",
     status_code=status.HTTP_200_OK
@@ -159,12 +123,7 @@ def release_reservation(
         )
 
 
-# -------------------------------------------------
-# GET RESERVATION STATUS
-# GET /reservations/{order_id}
-# Ek order ki saari reservations aur unka status
-# Auth: Admin / Warehouse Manager
-# -------------------------------------------------
+
 @router.get(
     "/{order_id}",
     response_model=ReservationStatusResponse

@@ -26,9 +26,10 @@ export interface OrderItem {
 // order banane ke liye jo data bhejna hai
 export interface CreateOrderRequest {
   idempotency_key: string;   // unique key — duplicate orders rokti hai
-  warehouse_id:    number;
-  items:           OrderItem[];
-  priority:        number;
+  warehouse_id?:          number;
+  delivery_location_id?:  number;   // customer ki delivery location
+  items:                  OrderItem[];
+  priority:               number;
 }
 
 // order response ka structure
@@ -51,6 +52,7 @@ export interface OrderDetail extends Order {
 export interface OrderItemDetail {
   order_item_id: number;
   product_id:    number;
+  product_name:  string;   // product ka naam
   quantity:      number;
   unit_price:    number;
 }
@@ -98,9 +100,14 @@ export class OrderService {
     return this.http.post<Order>(`${this.api}/orders/${orderId}/cancel`, {});
   }
 
-  // -------------------------------------------------
-  // Stock reserve karo (order confirm ke baad)
-  // -------------------------------------------------
+  // Status update karo (Fulfillment Staff / Admin / WM)
+  updateStatus(orderId: number, newStatus: string): Observable<Order> {
+    return this.http.patch<Order>(`${this.api}/orders/${orderId}/status`, {
+      status: newStatus
+    });
+  }
+
+  // Stock reserve karo
   reserveStock(orderId: number, warehouseId: number): Observable<any> {
     return this.http.post(`${this.api}/reservations/reserve`, {
       order_id:     orderId,

@@ -13,7 +13,7 @@
         <span class="ws-dot"></span>
         {{ wsConnected ? 'Live' : 'Offline' }}
       </div>
-      <button class="btn-primary" (click)="showForm = !showForm">
+      <button class="btn-primary" (click)="openOrderForm()">
         {{ showForm ? 'Close Form' : '+ Place New Order' }}
       </button>
     </div>
@@ -28,87 +28,98 @@
   <div class="success-box" *ngIf="placeSuccess">✅ {{ placeSuccess }}</div>
 
   <!-- =============================================
-       PLACE ORDER FORM
+       PLACE ORDER FORM — with dropdowns
        ============================================= -->
   <div class="form-card" *ngIf="showForm">
     <h2>Place New Order</h2>
 
-    <!-- Warehouse ID -->
-    <div class="form-group">
-      <label>Warehouse ID</label>
-      <input
-        type="number"
-        [(ngModel)]="warehouseId"
-        name="warehouse_id"
-        placeholder="Enter warehouse ID"
-        autocomplete="off"
-      />
-    </div>
+    <!-- Loading products -->
+    <div class="loading" *ngIf="isLoadingProducts">Loading available products...</div>
 
-    <!-- Priority -->
-    <div class="form-group">
-      <label>Priority (0 = normal, higher = urgent)</label>
-      <input
-        type="number"
-        [(ngModel)]="priority"
-        name="priority"
-        placeholder="0"
-        min="0"
-        autocomplete="off"
-      />
-    </div>
+    <div *ngIf="!isLoadingProducts">
 
-    <!-- Products -->
-    <div class="items-section">
-      <div class="items-header">
-        <span class="items-title">Products</span>
-        <button class="btn-add-item" type="button" (click)="addItem()">+ Add Product</button>
+      <!-- No products available -->
+      <div class="warn-box" *ngIf="availableProducts.length === 0">
+        ⚠️ No products in stock. Admin needs to add inventory first.
       </div>
 
-      <div class="item-row" *ngFor="let item of formItems; let i = index">
-        <div class="form-group">
-          <label>Product ID</label>
-          <input
-            type="number"
-            [(ngModel)]="item.product_id"
-            [name]="'product_' + i"
-            placeholder="Product ID"
-            autocomplete="off"
-          />
+      <div *ngIf="availableProducts.length > 0">
+
+        <!-- Delivery Location Dropdown -->
+        <div class="form-group" *ngIf="customerLocations.length > 0">
+          <label>📍 Delivery Location</label>
+          <select [(ngModel)]="selectedLocationId" name="delivery_location">
+            <option value="">-- Select your delivery city --</option>
+            <option *ngFor="let loc of customerLocations" [value]="loc.location_id">
+              📍 {{ loc.location_name }}
+            </option>
+          </select>
+          <span class="location-hint" *ngIf="selectedLocationId">
+            ✅ Nearest warehouse will be auto-selected based on your location
+          </span>
         </div>
-        <div class="form-group">
-          <label>Quantity</label>
-          <input
-            type="number"
-            [(ngModel)]="item.quantity"
-            [name]="'qty_' + i"
-            placeholder="Qty"
-            min="1"
-            autocomplete="off"
-          />
+
+        <!-- Products section — no warehouse selection needed -->
+        <div class="items-section">
+          <div class="items-header">
+            <span class="items-title">Select Products</span>
+            <button class="btn-add-item" type="button" (click)="addItem()">+ Add Product</button>
+          </div>
+
+          <div class="item-row" *ngFor="let item of formItems; let i = index">
+            <div class="form-group product-select">
+              <label>Product</label>
+              <select
+                [(ngModel)]="item.product_id"
+                [name]="'product_' + i"
+                (change)="onProductSelect(i)"
+              >
+                <option value="">-- Select product --</option>
+                <option *ngFor="let p of availableProducts" [value]="p.product_id">
+                  {{ p.product_name }} ({{ p.sku }}) — {{ p.available_quantity }} in stock
+                </option>
+              </select>
+              <span class="stock-hint" *ngIf="item.product_id">
+                Available: {{ item.available }} units
+              </span>
+            </div>
+
+            <div class="form-group qty-field">
+              <label>Qty</label>
+              <input
+                type="number"
+                [(ngModel)]="item.quantity"
+                [name]="'qty_' + i"
+                min="1"
+                [max]="item.available"
+              />
+            </div>
+
+            <button class="btn-remove" type="button" (click)="removeItem(i)" *ngIf="formItems.length > 1">✕</button>
+          </div>
         </div>
-        <button
-          class="btn-remove"
-          type="button"
-          (click)="removeItem(i)"
-          *ngIf="formItems.length > 1"
-        >✕</button>
+
+        <div class="auto-assign-info" *ngIf="selectedLocationId">
+          🤖 Nearest warehouse with available stock will be automatically assigned.
+        </div>
+        <div class="auto-assign-info" *ngIf="!selectedLocationId">
+          🤖 Warehouse will be assigned based on available stock. Select delivery location for nearest warehouse.
+        </div>
+
+        <div class="error-box" *ngIf="placeError">⚠️ {{ placeError }}</div>
+
+        <div class="form-actions">
+          <button class="btn-cancel-form" (click)="resetForm()">Cancel</button>
+          <button class="btn-primary" (click)="placeOrder()" [disabled]="isPlacing">
+            {{ isPlacing ? 'Placing...' : 'Place Order' }}
+          </button>
+        </div>
+
       </div>
-    </div>
-
-    <!-- Error -->
-    <div class="error-box" *ngIf="placeError">⚠️ {{ placeError }}</div>
-
-    <!-- Submit -->
-    <div class="form-actions">
-      <button class="btn-cancel-form" (click)="showForm = false; resetForm()">Cancel</button>
-      <button class="btn-primary" (click)="placeOrder()" [disabled]="isPlacing">
-        {{ isPlacing ? 'Placing...' : 'Place Order' }}
-      </button>
     </div>
   </div>
 
-  <!-- =============================================
+  <!-- ==============================================
        ORDERS LIST
        ============================================= -->
   <div class="list-card">
@@ -200,16 +211,18 @@
           <table>
             <thead>
               <tr>
-                <th>Product ID</th>
-                <th>Quantity</th>
+                <th>Product</th>
+                <th>Qty</th>
                 <th>Unit Price</th>
+                <th>Total</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let item of selectedOrder.items">
-                <td>{{ item.product_id }}</td>
+                <td class="product-cell">{{ item.product_name || ('Product #' + item.product_id) }}</td>
                 <td>{{ item.quantity }}</td>
                 <td>₹{{ item.unit_price }}</td>
+                <td class="total-price">₹{{ item.quantity * item.unit_price }}</td>
               </tr>
             </tbody>
           </table>
@@ -259,17 +272,50 @@
             </div>
           </div>
 
-          <!-- Reserve Stock button — sirf pending/confirmed pe dikhega -->
-          <div *ngIf="selectedOrder.status === 'pending' || selectedOrder.status === 'confirmed'">
-            <button
-              class="btn-reserve"
-              (click)="reserveStock()"
-              [disabled]="isReserving"
-            >
+          <!-- Reserve Stock button — sirf Admin/WM ko dikhega -->
+          <div *ngIf="canReserve() && (selectedOrder.status === 'pending' || selectedOrder.status === 'confirmed')">
+            <button class="btn-reserve" (click)="reserveStock()" [disabled]="isReserving">
               {{ isReserving ? 'Reserving...' : '🔒 Reserve Stock' }}
             </button>
             <div class="success-box" *ngIf="reserveMessage">✅ {{ reserveMessage }}</div>
             <div class="error-box"   *ngIf="reserveError">⚠️ {{ reserveError }}</div>
+          </div>
+
+          <!-- STATUS UPDATE BUTTONS — Fulfillment Staff / Admin / WM -->
+          <div *ngIf="canUpdateStatus()">
+
+            <!-- confirmed → processing -->
+            <button
+              *ngIf="selectedOrder.status === 'confirmed'"
+              class="btn-status processing"
+              (click)="updateStatus('processing')"
+              [disabled]="isUpdatingStatus"
+            >
+              {{ isUpdatingStatus ? 'Updating...' : '⚙️ Start Processing' }}
+            </button>
+
+            <!-- processing → shipped -->
+            <button
+              *ngIf="selectedOrder.status === 'processing'"
+              class="btn-status shipped"
+              (click)="updateStatus('shipped')"
+              [disabled]="isUpdatingStatus"
+            >
+              {{ isUpdatingStatus ? 'Updating...' : '🚚 Mark as Shipped' }}
+            </button>
+
+            <!-- shipped → delivered -->
+            <button
+              *ngIf="selectedOrder.status === 'shipped'"
+              class="btn-status delivered"
+              (click)="updateStatus('delivered')"
+              [disabled]="isUpdatingStatus"
+            >
+              {{ isUpdatingStatus ? 'Updating...' : '✅ Mark as Delivered' }}
+            </button>
+
+            <div class="success-box" *ngIf="statusMessage">{{ statusMessage }}</div>
+            <div class="error-box"   *ngIf="statusError">⚠️ {{ statusError }}</div>
           </div>
 
           <!-- Cancel button — terminal states pe nahi dikhega -->

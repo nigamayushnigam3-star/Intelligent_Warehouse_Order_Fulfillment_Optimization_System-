@@ -1,16 +1,5 @@
-# =============================================
-# ALLOCATION API ROUTER
-# =============================================
-# Endpoints:
-#   POST /allocation/{order_id}  → Run allocation for an order
-#   GET  /allocation/{order_id}  → Get last allocation result
-#
-# Auth: Admin / Warehouse Manager
-# =============================================
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-
 from app.db.database import get_db
 from app.models.user import User
 from app.schemas.allocation import AllocationRequest, AllocationResponse
@@ -20,15 +9,8 @@ from app.api.dependencies import require_roles
 router = APIRouter(
     prefix="/allocation",
     tags=["Allocation"]
-)
+) 
 
-
-# -------------------------------------------------
-# RUN ALLOCATION
-# POST /allocation/{order_id}
-# Greedy algo run karo — best warehouse(s) choose karo 
-# Auth: Admin / Warehouse Manager
-# -------------------------------------------------
 @router.post(
     "/{order_id}",
     response_model=AllocationResponse,

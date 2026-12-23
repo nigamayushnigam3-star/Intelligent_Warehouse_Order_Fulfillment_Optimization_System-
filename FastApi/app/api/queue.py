@@ -1,13 +1,3 @@
-# =============================================
-# QUEUE API ROUTER
-# =============================================
-# Endpoints:
-#   GET   /queue/           → Full priority queue (sorted)
-#   PATCH /queue/priority   → Manually update order priority
-#
-# Auth: Admin / Warehouse Manager
-# =============================================
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -22,13 +12,6 @@ router = APIRouter(
     tags=["Queue"]
 )
 
-
-# -------------------------------------------------
-# GET PRIORITY QUEUE
-# GET /queue/
-# Returns all pending/confirmed orders sorted by
-# effective priority (original + aging bonus)
-# -------------------------------------------------
 @router.get(
     "/",
     response_model=QueueResponse
@@ -41,12 +24,6 @@ def get_order_queue(
 ):
     return get_queue(db)
 
-
-# -------------------------------------------------
-# UPDATE ORDER PRIORITY
-# PATCH /queue/priority
-# Admin manually kisi order ki priority badha sakta hai
-# -------------------------------------------------
 @router.patch(
     "/priority",
     status_code=status.HTTP_200_OK

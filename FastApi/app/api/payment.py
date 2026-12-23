@@ -1,14 +1,3 @@
-# =============================================
-# PAYMENT API
-# =============================================
-# Endpoints:
-#   POST /payments/simulate        → Payment simulate karo
-#   POST /payments/check-expiry    → Expired reservations release karo
-#   GET  /payments/order/{id}      → Order ki payment history
-#
-# Auth: JWT required
-# =============================================
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone, timedelta
@@ -33,13 +22,6 @@ router = APIRouter(
 )
 
 
-# -------------------------------------------------
-# SIMULATE PAYMENT
-# POST /payments/simulate
-# "success" → order confirmed + stock reserved
-# "failure" → order cancelled + stock released
-# Auth: Customer / Admin
-# -------------------------------------------------
 @router.post(
     "/simulate",
     response_model=PaymentSimulateResponse
@@ -69,12 +51,7 @@ def simulate(
         )
 
 
-# -------------------------------------------------
-# CHECK EXPIRY
-# POST /payments/check-expiry
-# Manually expired reservations release karo
-# Auth: Admin / Warehouse Manager
-# -------------------------------------------------
+
 @router.post(
     "/check-expiry",
     response_model=ExpiryCheckResponse
@@ -88,12 +65,7 @@ def check_expiry(
     return release_expired_reservations(db)
 
 
-# -------------------------------------------------
-# SET RESERVATION EXPIRY
-# POST /payments/set-expiry/{order_id}
-# Reservation pe expiry time set karo (testing ke liye)
-# Auth: Admin
-# -------------------------------------------------
+
 @router.post(
     "/set-expiry/{order_id}",
     status_code=status.HTTP_200_OK
@@ -134,11 +106,7 @@ def set_expiry(
     }
 
 
-# -------------------------------------------------
-# GET PAYMENT HISTORY
-# GET /payments/order/{order_id}
-# Order ki saari payment attempts
-# -------------------------------------------------
+
 @router.get(
     "/order/{order_id}",
     response_model=list[PaymentResponse]

@@ -21,10 +21,11 @@ class OrderItemRequest(BaseModel):
 # Customer yeh bhejta hai
 # -------------------------------------------------
 class OrderCreateRequest(BaseModel):
-    idempotency_key: str            = Field(min_length=1, max_length=150)
-    warehouse_id:    int            = Field(gt=0)
-    items:           list[OrderItemRequest] = Field(min_length=1)
-    priority:        Optional[int]  = Field(default=0, ge=0)
+    idempotency_key:      str            = Field(min_length=1, max_length=150)
+    warehouse_id:         Optional[int]  = Field(default=None, gt=0)
+    delivery_location_id: Optional[int]  = Field(default=None, gt=0)  # customer ki delivery location
+    items:                list[OrderItemRequest] = Field(min_length=1)
+    priority:             Optional[int]  = Field(default=0, ge=0)
 
 
 # -------------------------------------------------
@@ -43,6 +44,7 @@ class OrderStatusUpdateRequest(BaseModel):
 class OrderItemResponse(BaseModel):
     order_item_id: int
     product_id:    int
+    product_name:  str = ""    # product ka naam
     quantity:      int
     unit_price:    Decimal
 

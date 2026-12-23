@@ -1,17 +1,3 @@
-# =============================================
-# PRODUCT CRUD API
-# =============================================
-# Endpoints:
-#   POST   /products/       → Create product
-#   GET    /products/       → List all products (tenant-scoped)
-#   GET    /products/{id}   → Get single product
-#   PUT    /products/{id}   → Update product
-#   DELETE /products/{id}   → Delete product
-#
-# Auth: JWT required
-# Tenant-scoped: har user apne tenant ka data dekhega
-# =============================================
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -30,12 +16,6 @@ router = APIRouter(
     tags=["Products"]
 )
 
-
-# -------------------------------------------------
-# CREATE PRODUCT
-# POST /products/
-# Admin only
-# -------------------------------------------------
 @router.post(
     "/",
     response_model=ProductResponse,
@@ -77,12 +57,6 @@ def create_product(
     db.refresh(product)
     return product
 
-
-# -------------------------------------------------
-# LIST ALL PRODUCTS
-# GET /products/
-# Admin, Warehouse Manager, Inventory Staff
-# -------------------------------------------------
 @router.get(
     "/",
     response_model=list[ProductResponse]
@@ -98,12 +72,6 @@ def list_products(
     ).all()
 
     return products
-
-
-# -------------------------------------------------
-# GET SINGLE PRODUCT
-# GET /products/{product_id}
-# -------------------------------------------------
 @router.get(
     "/{product_id}",
     response_model=ProductResponse
@@ -129,11 +97,6 @@ def get_product(
     return product
 
 
-# -------------------------------------------------
-# UPDATE PRODUCT
-# PUT /products/{product_id}
-# Admin only
-# -------------------------------------------------
 @router.put(
     "/{product_id}",
     response_model=ProductResponse
@@ -168,11 +131,7 @@ def update_product(
     return product
 
 
-# -------------------------------------------------
-# DELETE PRODUCT
-# DELETE /products/{product_id}
-# Admin only
-# -------------------------------------------------
+
 @router.delete(
     "/{product_id}",
     status_code=status.HTTP_200_OK
