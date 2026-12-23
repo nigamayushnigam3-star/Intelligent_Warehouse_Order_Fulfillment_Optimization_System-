@@ -444,3 +444,110 @@ table {
   &:hover:not(:disabled) { background: rgba(239,68,68,0.2); }
   &:disabled { opacity: 0.6; cursor: not-allowed; }
 }
+
+/* Dropdowns */
+.form-group select {
+  width: 100%;
+  padding: 11px 14px;
+  background: #334155;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #F8FAFC;
+  cursor: pointer;
+
+  &:focus { outline: none; border-color: #F59E0B; }
+  option { background: #1E293B; color: #F8FAFC; }
+}
+
+/* Stock hint below product dropdown */
+.stock-hint {
+  display: block;
+  font-size: 11px;
+  color: #10B981;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+/* Product select wider */
+.product-select { flex: 2; }
+.qty-field { flex: 0.6; min-width: 80px; }
+
+/* Warn box */
+.warn-box {
+  background: rgba(245,158,11,0.08);
+  border: 1px solid rgba(245,158,11,0.25);
+  border-radius: 8px;
+  color: #F59E0B;
+  font-size: 13px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+/* Status update buttons */
+.btn-status {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: opacity 0.2s;
+
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  &.processing {
+    background: rgba(139,92,246,0.15);
+    color: #C4B5FD;
+    border: 1px solid rgba(139,92,246,0.3);
+    &:hover:not(:disabled) { background: rgba(139,92,246,0.25); }
+  }
+
+  &.shipped {
+    background: rgba(59,130,246,0.15);
+    color: #93C5FD;
+    border: 1px solid rgba(59,130,246,0.3);
+    &:hover:not(:disabled) { background: rgba(59,130,246,0.25); }
+  }
+
+  &.delivered {
+    background: rgba(16,185,129,0.15);
+    color: #6EE7B7;
+    border: 1px solid rgba(16,185,129,0.3);
+    &:hover:not(:disabled) { background: rgba(16,185,129,0.25); }
+  }
+}
+
+/* Product name in items table */
+.product-cell {
+  font-weight: 600;
+  color: #F8FAFC;
+  white-space: normal !important;
+}
+
+.total-price {
+  font-weight: 700;
+  color: #F59E0B;
+}
+
+/* Auto assign info */
+.auto-assign-info {
+  font-size: 12px;
+  color: #6EE7B7;
+  background: rgba(16,185,129,0.08);
+  border: 1px solid rgba(16,185,129,0.2);
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin-bottom: 14px;
+}
+
+/* Delivery location hint */
+.location-hint {
+  display: block;
+  font-size: 11px;
+  color: #6EE7B7;
+  margin-top: 5px;
+  font-weight: 600;
+}

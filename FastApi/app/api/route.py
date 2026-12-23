@@ -1,17 +1,3 @@
-# =============================================
-# ROUTE API
-# =============================================
-# Endpoints:
-#   GET   /routes/locations              → Saari locations
-#   GET   /routes/edges                  → Saare route edges
-#   POST  /routes/shortest-path          → Dijkstra shortest path
-#   PATCH /routes/edges/{id}/block       → Route block karo
-#   PATCH /routes/edges/{id}/unblock     → Route unblock karo
-#   POST  /routes/multi-stop             → Multi-stop optimal route
-#
-# Auth: JWT required
-# =============================================
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -42,10 +28,7 @@ router = APIRouter(
 )
 
 
-# -------------------------------------------------
-# GET ALL LOCATIONS
-# GET /routes/locations
-# -------------------------------------------------
+
 @router.get("/locations", response_model=list[LocationResponse])
 def list_locations(
     db: Session = Depends(get_db),
@@ -65,10 +48,7 @@ def list_locations(
     ]
 
 
-# -------------------------------------------------
-# GET ALL EDGES
-# GET /routes/edges
-# -------------------------------------------------
+
 @router.get("/edges", response_model=list[RouteEdgeResponse])
 def list_edges(
     db: Session = Depends(get_db),
@@ -87,11 +67,6 @@ def list_edges(
     ]
 
 
-# -------------------------------------------------
-# SHORTEST PATH — Dijkstra
-# POST /routes/shortest-path
-# Blocked routes automatically skip honge
-# -------------------------------------------------
 @router.post("/shortest-path", response_model=ShortestPathResponse)
 def shortest_path(
     data: ShortestPathRequest,
@@ -111,12 +86,7 @@ def shortest_path(
         raise HTTPException(status_code=500, detail="Route calculation failed.")
 
 
-# -------------------------------------------------
-# BLOCK A ROUTE EDGE
-# PATCH /routes/edges/{edge_id}/block
-# Is route ko block karo — Dijkstra skip karega
-# Auth: Admin / Warehouse Manager
-# -------------------------------------------------
+
 @router.patch(
     "/edges/{edge_id}/block",
     response_model=BlockEdgeResponse
@@ -148,12 +118,7 @@ def block_edge(
     )
 
 
-# -------------------------------------------------
-# UNBLOCK A ROUTE EDGE
-# PATCH /routes/edges/{edge_id}/unblock
-# Is route ko unblock karo — Dijkstra use karega
-# Auth: Admin / Warehouse Manager
-# -------------------------------------------------
+
 @router.patch(
     "/edges/{edge_id}/unblock",
     response_model=BlockEdgeResponse
@@ -185,12 +150,6 @@ def unblock_edge(
     )
 
 
-# -------------------------------------------------
-# MULTI-STOP ROUTE
-# POST /routes/multi-stop
-# Multiple stops ke liye optimal order plan karo
-# Nearest Neighbor Heuristic use hota hai
-# -------------------------------------------------
 @router.post("/multi-stop", response_model=MultiStopResponse)
 def multi_stop_route(
     data: MultiStopRequest,

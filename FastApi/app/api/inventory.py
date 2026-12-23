@@ -1,19 +1,3 @@
-# =============================================
-# INVENTORY CRUD API
-# =============================================
-# Endpoints:
-#   POST   /inventory/              → Add stock (create/update inventory row)
-#   GET    /inventory/              → List all inventory (tenant-scoped)
-#   GET    /inventory/{id}          → Get single inventory row
-#   GET    /inventory/warehouse/{id}→ Get all stock in one warehouse
-#   PUT    /inventory/{id}          → Update stock quantity
-#   DELETE /inventory/{id}          → Remove inventory row
-#
-# Auth: JWT required
-# Note: Inventory is linked to warehouse + product
-#       Ek warehouse mein ek product ka ek hi row hoga
-# =============================================
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -35,15 +19,6 @@ router = APIRouter(
     tags=["Inventory"]
 )
 
-
-# -------------------------------------------------
-# ADD STOCK
-# POST /inventory/
-# Warehouse mein product ka stock add karo.
-# Agar row already hai to quantity badhao,
-# nahi hai to naya row banao. 
-# Admin / Warehouse Manager / Inventory Staff
-# -------------------------------------------------
 @router.post(
     "/",
     response_model=InventoryResponse,
@@ -102,36 +77,44 @@ def add_stock(
     db.commit()
     db.refresh(inventory)
     return inventory
-
-
-# -------------------------------------------------
-# LIST ALL INVENTORY
-# GET /inventory/
-# Poore tenant ka inventory
-# -------------------------------------------------
 @router.get(
     "/",
     response_model=list[InventoryDetailResponse]
 )
 def list_inventory(
     db: Session = Depends(get_db),
-    current_user: User = Depends(
-        require_roles("Admin", "Warehouse Manager", "Inventory Staff")
-    )
+    current_user: User = Depends(get_current_user)
 ):
-    # Join inventory with warehouse and product
-    rows = (
-        db.query(
-            Inventory,
-            Warehouse.warehouse_name,
-            Product.product_name,
-            Product.sku
+    # Customer ka tenant_id NULL hota hai
+    # Customer saari available inventory dekh sakta hai
+    if current_user.tenant_id is None:
+        # Customer — koi bhi tenant ka inventory show karo
+        rows = (
+            db.query(
+                Inventory,
+                Warehouse.warehouse_name,
+                Product.product_name,
+                Product.sku
+            )
+            .join(Warehouse, Warehouse.warehouse_id == Inventory.warehouse_id)
+            .join(Product, Product.product_id == Inventory.product_id)
+            .filter(Inventory.available_quantity > 0)  # sirf available stock
+            .all()
         )
-        .join(Warehouse, Warehouse.warehouse_id == Inventory.warehouse_id)
-        .join(Product, Product.product_id == Inventory.product_id)
-        .filter(Warehouse.tenant_id == current_user.tenant_id)
-        .all()
-    )
+    else:
+        # Admin / Staff — sirf apne tenant ka
+        rows = (
+            db.query(
+                Inventory,
+                Warehouse.warehouse_name, 
+                Product.product_name,
+                Product.sku
+            )
+            .join(Warehouse, Warehouse.warehouse_id == Inventory.warehouse_id)
+            .join(Product, Product.product_id == Inventory.product_id)
+            .filter(Warehouse.tenant_id == current_user.tenant_id)
+            .all()
+        )
 
     result = []
     for inv, warehouse_name, product_name, sku in rows:
@@ -149,12 +132,6 @@ def list_inventory(
 
     return result
 
-
-# -------------------------------------------------
-# GET INVENTORY BY WAREHOUSE
-# GET /inventory/warehouse/{warehouse_id}
-# Ek specific warehouse ka saara stock
-# -------------------------------------------------
 @router.get(
     "/warehouse/{warehouse_id}",
     response_model=list[InventoryDetailResponse]

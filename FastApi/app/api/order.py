@@ -1,14 +1,3 @@
-# =============================================
-# ORDER API ROUTER
-# =============================================
-# Endpoints:
-#   POST   /orders/                    → Create order (idempotency protected)
-#   GET    /orders/                    → List my orders
-#   GET    /orders/{order_id}          → Get order detail (items + events)
-#   PATCH  /orders/{order_id}/status   → Update status (state machine)
-#   POST   /orders/{order_id}/cancel   → Cancel order + release stock
-# =============================================
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -16,6 +5,7 @@ from app.db.database import get_db
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.order_event import OrderEvent
+from app.models.product import Product
 from app.models.user import User
 from app.schemas.order import (
     OrderCreateRequest,
@@ -33,14 +23,6 @@ router = APIRouter(
     tags=["Orders"]
 )
 
-
-# -------------------------------------------------
-# CREATE ORDER
-# POST /orders/
-# Customer order place karta hai.
-# Idempotency key duplicate orders rokti hai.
-# Auth: Customer / Admin
-# -------------------------------------------------
 @router.post(
     "/",
     response_model=OrderResponse,
@@ -60,6 +42,7 @@ def place_order(
             tenant_id=current_user.tenant_id,
             warehouse_id=data.warehouse_id,
             idempotency_key=data.idempotency_key,
+            delivery_location_id=data.delivery_location_id,
             items=[
                 {"product_id": item.product_id, "quantity": item.quantity}
                 for item in data.items
@@ -79,13 +62,6 @@ def place_order(
             detail="Failed to place order. Please try again."
         )
 
-
-# -------------------------------------------------
-# LIST MY ORDERS
-# GET /orders/
-# Customer apne orders dekhta hai.
-# Admin / WM sab orders dekh sakte hain.
-# -------------------------------------------------
 @router.get(
     "/",
     response_model=list[OrderResponse]
@@ -111,11 +87,6 @@ def list_orders(
     return orders
 
 
-# -------------------------------------------------
-# GET ORDER DETAIL
-# GET /orders/{order_id}
-# Items + event history ke saath
-# -------------------------------------------------
 @router.get(
     "/{order_id}",
     response_model=OrderDetailResponse
@@ -143,10 +114,15 @@ def get_order(
             detail="You can only view your own orders"
         )
 
-    # Items fetch karo
+    # Items fetch karo with product names
     items = db.query(OrderItem).filter(
         OrderItem.order_id == order_id
     ).all()
+
+    # Product names map banao
+    product_ids  = [i.product_id for i in items]
+    products     = db.query(Product).filter(Product.product_id.in_(product_ids)).all()
+    product_map  = {p.product_id: p.product_name for p in products}
 
     # Events fetch karo (audit trail)
     events = db.query(OrderEvent).filter(
@@ -166,6 +142,7 @@ def get_order(
             OrderItemResponse(
                 order_item_id=i.order_item_id,
                 product_id=i.product_id,
+                product_name=product_map.get(i.product_id, f"Product #{i.product_id}"),
                 quantity=i.quantity,
                 unit_price=i.unit_price
             ) for i in items
@@ -181,12 +158,6 @@ def get_order(
     )
 
 
-# -------------------------------------------------
-# UPDATE ORDER STATUS
-# PATCH /orders/{order_id}/status
-# State machine validate karega — invalid transitions block hongi
-# Auth: Admin / Warehouse Manager / Fulfillment Staff
-# -------------------------------------------------
 @router.patch(
     "/{order_id}/status",
     response_model=OrderResponse
@@ -220,12 +191,7 @@ def change_order_status(
         )
 
 
-# -------------------------------------------------
-# CANCEL ORDER
-# POST /orders/{order_id}/cancel
-# Order cancel karo + reservation automatically release hogi
-# Auth: Customer (apna order) / Admin
-# -------------------------------------------------
+
 @router.post(
     "/{order_id}/cancel",
     response_model=OrderResponse

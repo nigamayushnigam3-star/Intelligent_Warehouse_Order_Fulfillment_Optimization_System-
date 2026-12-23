@@ -58,52 +58,30 @@ def create_order(
     db: Session,
     user_id: int,
     tenant_id: int,
-    warehouse_id: int,
+    warehouse_id: int | None,
     idempotency_key: str,
-    items: list[dict],   # [{"product_id": x, "quantity": y}]
+    items: list[dict],
+    delivery_location_id: int | None = None,  # customer ki delivery location
     priority: int = 0
 ) -> Order:
     """
     Create a new order with idempotency protection.
-    If same idempotency_key already exists → return existing order.
+    If warehouse_id is None → auto-assign using Greedy Allocation.
     """
 
     # STEP 1: Idempotency check
-    # Agar same key pehle se hai to existing order wapas karo
     existing = db.query(Order).filter(
         Order.idempotency_key == idempotency_key
     ).first()
-
     if existing:
-        return existing   # duplicate request — same order return
+        return existing
 
-    # STEP 2: Warehouse exist karta hai?
-    # Customer ka tenant_id NULL hota hai — isliye sirf warehouse_id check karo
-    # Admin/Staff ke liye tenant bhi match karo
-    if tenant_id is None:
-        # Customer — koi bhi active warehouse use kar sakta hai
-        warehouse = db.query(Warehouse).filter(
-            Warehouse.warehouse_id == warehouse_id,
-            Warehouse.status == "active"
-        ).first()
-    else:
-        # Admin/Staff — sirf apne tenant ka warehouse
-        warehouse = db.query(Warehouse).filter(
-            Warehouse.warehouse_id == warehouse_id,
-            Warehouse.tenant_id == tenant_id
-        ).first()
-
-    if not warehouse:
-        raise ValueError("Warehouse not found or not active")
-
-    # STEP 3: Validate products aur unit prices nikalo
+    # STEP 2: Validate products
     if not items:
         raise ValueError("Order must have at least one item")
 
     product_ids = [item["product_id"] for item in items]
 
-    # Customer ka tenant_id NULL hota hai
-    # Customer kisi bhi tenant ka product order kar sakta hai
     if tenant_id is None:
         products = db.query(Product).filter(
             Product.product_id.in_(product_ids)
@@ -114,15 +92,49 @@ def create_order(
             Product.tenant_id == tenant_id
         ).all()
 
-    # Sab products mile?
     found_ids = {p.product_id for p in products}
     for pid in product_ids:
         if pid not in found_ids:
-            raise ValueError(f"Product {pid} not found in your organization")
+            raise ValueError(f"Product {pid} not found")
 
-    # product_id → unit_price map
     price_map = {p.product_id: p.unit_price for p in products}
 
+    # STEP 3: Auto-allocate warehouse if not provided
+    if warehouse_id is None:
+        if delivery_location_id is not None:
+            # Smart allocation: Dijkstra + Greedy
+            from app.services.smart_allocation_service import find_best_warehouse
+            warehouse_id = find_best_warehouse(
+                db=db,
+                tenant_id=tenant_id,
+                delivery_location_id=delivery_location_id,
+                items=items
+            )
+        else:
+            # Greedy only (no location provided)
+            warehouse_id = _auto_select_warehouse(db, tenant_id, items, product_ids)
+
+        if warehouse_id is None:
+            raise ValueError(
+                "No warehouse has sufficient stock for your order. "
+                "Please try again later."
+            )
+    else:
+        # Manual warehouse — validate it
+        if tenant_id is None:
+            warehouse = db.query(Warehouse).filter(
+                Warehouse.warehouse_id == warehouse_id,
+                Warehouse.status == "active"
+            ).first()
+        else:
+            warehouse = db.query(Warehouse).filter(
+                Warehouse.warehouse_id == warehouse_id,
+                Warehouse.tenant_id == tenant_id
+            ).first()
+        if not warehouse:
+            raise ValueError("Warehouse not found or not active")
+        if warehouse.status != "active":
+            raise ValueError("Warehouse is not active")
     # STEP 4: Order create karo
     new_order = Order(
         user_id=user_id,
@@ -301,3 +313,74 @@ def _broadcast_order_event(
             loop.run_until_complete(manager.broadcast(event))
     except Exception:
         pass   # broadcast fail hone pe order service affect na ho
+
+
+# -------------------------------------------------
+# AUTO SELECT WAREHOUSE — Greedy Algorithm
+# Woh warehouse choose karo jisme sab products
+# available hain — customer ke liye auto selection
+# -------------------------------------------------
+def _auto_select_warehouse(
+    db: Session,
+    tenant_id: int | None,
+    items: list[dict],
+    product_ids: list[int]
+) -> int | None:
+    """
+    Greedy: woh warehouse find karo jisme
+    saare required products ka sufficient stock hai.
+    """
+    from collections import defaultdict
+    from app.models.inventory import Inventory
+
+    # Required quantities
+    required: dict[int, int] = defaultdict(int)
+    for item in items:
+        required[item["product_id"]] += item["quantity"]
+
+    # Active warehouses
+    if tenant_id is None:
+        warehouses = db.query(Warehouse).filter(
+            Warehouse.status == "active"
+        ).all()
+    else:
+        warehouses = db.query(Warehouse).filter(
+            Warehouse.tenant_id == tenant_id,
+            Warehouse.status == "active"
+        ).all()
+
+    if not warehouses:
+        return None
+
+    warehouse_ids = [w.warehouse_id for w in warehouses]
+
+    # Inventory data fetch
+    inventory_rows = db.query(Inventory).filter(
+        Inventory.warehouse_id.in_(warehouse_ids),
+        Inventory.product_id.in_(product_ids)
+    ).all()
+
+    # Build stock map: wh_id → product_id → qty
+    stock: dict[int, dict[int, int]] = defaultdict(dict)
+    for row in inventory_rows:
+        stock[row.warehouse_id][row.product_id] = row.available_quantity
+
+    # Find best warehouse — one that can fulfill all items
+    best_wh_id    = None
+    best_score    = -1
+
+    for wh in warehouses:
+        wh_stock = stock.get(wh.warehouse_id, {})
+        score    = 0
+
+        for pid in product_ids:
+            available = wh_stock.get(pid, 0)
+            if available >= required[pid]:
+                score += 1
+
+        # Can this warehouse fulfill ALL products?
+        if score == len(product_ids) and score > best_score:
+            best_score = score
+            best_wh_id = wh.warehouse_id
+
+    return best_wh_id

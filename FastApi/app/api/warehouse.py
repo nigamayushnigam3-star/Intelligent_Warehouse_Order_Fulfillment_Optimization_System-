@@ -1,17 +1,3 @@
-# =============================================
-# WAREHOUSE CRUD API
-# =============================================
-# Endpoints:
-#   POST   /warehouses/         → Create warehouse
-#   GET    /warehouses/         → List all warehouses (tenant-scoped)
-#   GET    /warehouses/{id}     → Get single warehouse
-#   PUT    /warehouses/{id}     → Update warehouse
-#   DELETE /warehouses/{id}     → Delete warehouse
-#
-# Auth: JWT required (Admin / Warehouse Manager)
-# Tenant-scoped: har user apne tenant ka data dekhega
-# =============================================
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -30,12 +16,6 @@ router = APIRouter(
     tags=["Warehouses"]
 )
 
-
-# -------------------------------------------------
-# CREATE WAREHOUSE
-# POST /warehouses/
-# Only Admin can create
-# -------------------------------------------------
 @router.post(
     "/",
     response_model=WarehouseResponse,
@@ -77,12 +57,6 @@ def create_warehouse(
     db.refresh(warehouse)
     return warehouse
 
-
-# -------------------------------------------------
-# LIST ALL WAREHOUSES
-# GET /warehouses/
-# Admin + Warehouse Manager dekh sakte hain
-# -------------------------------------------------
 @router.get(
     "/",
     response_model=list[WarehouseResponse]
@@ -97,11 +71,6 @@ def list_warehouses(
 
     return warehouses
 
-
-# -------------------------------------------------
-# GET SINGLE WAREHOUSE
-# GET /warehouses/{warehouse_id}
-# -------------------------------------------------
 @router.get(
     "/{warehouse_id}",
     response_model=WarehouseResponse
@@ -124,12 +93,6 @@ def get_warehouse(
 
     return warehouse
 
-
-# -------------------------------------------------
-# UPDATE WAREHOUSE
-# PUT /warehouses/{warehouse_id}
-# Only Admin can update
-# -------------------------------------------------
 @router.put(
     "/{warehouse_id}",
     response_model=WarehouseResponse
@@ -163,12 +126,6 @@ def update_warehouse(
     db.refresh(warehouse)
     return warehouse
 
-
-# -------------------------------------------------
-# DELETE WAREHOUSE
-# DELETE /warehouses/{warehouse_id}
-# Only Admin can delete
-# -------------------------------------------------
 @router.delete(
     "/{warehouse_id}",
     status_code=status.HTTP_200_OK

@@ -27,8 +27,8 @@ def reserve_order_stock(
         if order is None:
             raise ValueError("Order not found")
 
-        if order.status != "pending":
-            raise ValueError("Only pending orders can reserve stock")
+        if order.status not in ("pending", "confirmed"):
+            raise ValueError("Only pending or confirmed orders can reserve stock")
 
         # STEP 2: Check whether order already has active reservations
         existing_reservation = (

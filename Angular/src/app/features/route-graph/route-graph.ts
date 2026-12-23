@@ -114,16 +114,25 @@ export class RouteGraphComponent implements OnInit {
 
   // Build SVG positions for nodes and edges
   buildSvg(): void {
-    // Fixed synthetic positions for our 7 locations
+    // Fixed synthetic positions for our locations
     // These are designed to look like a proper graph
     const positionMap: Record<number, { x: number; y: number }> = {
-      1: { x: 400, y: 80  },   // Delhi Warehouse (center top)
-      2: { x: 600, y: 220 },   // Noida Hub (right)
-      3: { x: 200, y: 220 },   // Gurgaon Hub (left)
-      4: { x: 680, y: 380 },   // Customer Zone A (far right)
-      5: { x: 200, y: 380 },   // Customer Zone B (far left)
-      6: { x: 100, y: 380 },   // Customer Zone C (leftmost)
-      7: { x: 500, y: 380 },   // Faridabad Point (center right)
+      // tenant_id=1 original locations
+      1: { x: 400, y: 80  },
+      2: { x: 600, y: 220 },
+      3: { x: 200, y: 220 },
+      4: { x: 680, y: 380 },
+      5: { x: 200, y: 380 },
+      6: { x: 100, y: 380 },
+      7: { x: 500, y: 380 },
+      // tenant_id=19 (UP warehouses) locations
+      8:  { x: 400, y: 80  },   // Lucknow Central
+      9:  { x: 680, y: 180 },   // Gorakhpur Regional
+      10: { x: 150, y: 180 },   // Kanpur Distribution
+      11: { x: 600, y: 380 },   // Varanasi Logistics
+      12: { x: 280, y: 320 },   // Prayagraj Smart
+      13: { x: 400, y: 160 },   // Customer Zone Lucknow
+      14: { x: 680, y: 440 },   // Customer Zone Varanasi
     };
 
     // Icon + color per location type
