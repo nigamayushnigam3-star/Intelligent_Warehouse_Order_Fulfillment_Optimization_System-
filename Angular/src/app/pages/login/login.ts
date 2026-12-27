@@ -9,7 +9,7 @@
 //   Order Fulfillment Staff → /dashboard/fulfillment-home
 // =============================================
 
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -31,7 +31,8 @@ export class LoginComponent implements OnInit {
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   // Page load hone pe fields saaf karo
@@ -67,6 +68,7 @@ export class LoginComponent implements OnInit {
           } else {
             this.errorMessage = 'Something went wrong. Please try again.';
           }
+          this.cdr.detectChanges();
         }
       });
   }
