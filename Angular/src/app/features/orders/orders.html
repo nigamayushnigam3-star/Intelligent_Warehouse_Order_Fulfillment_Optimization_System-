@@ -35,7 +35,7 @@
 
     <!-- Loading products -->
     <div class="loading" *ngIf="isLoadingProducts">Loading available products...</div>
-
+`
     <div *ngIf="!isLoadingProducts">
 
       <!-- No products available -->
@@ -45,17 +45,39 @@
 
       <div *ngIf="availableProducts.length > 0">
 
-        <!-- Delivery Location Dropdown -->
+        <!-- Delivery Location Dropdown — only shown if existing customer locations exist -->
         <div class="form-group" *ngIf="customerLocations.length > 0">
-          <label>📍 Delivery Location</label>
-          <select [(ngModel)]="selectedLocationId" name="delivery_location">
-            <option value="">-- Select your delivery city --</option>
+          <label>📍 Existing Delivery Location</label>
+          <select [(ngModel)]="selectedLocationId" name="delivery_location" (change)="customerAddress = ''">
+            <option value="">-- Select existing delivery location --</option>
             <option *ngFor="let loc of customerLocations" [value]="loc.location_id">
               📍 {{ loc.location_name }}
             </option>
           </select>
-          <span class="location-hint" *ngIf="selectedLocationId">
-            ✅ Nearest warehouse will be auto-selected based on your location
+        </div>
+
+        <!-- Delivery City Dropdown — 155 Indian cities from offline geocoder -->
+        <div class="form-group">
+          <label>
+            🏙️ Delivery City
+            <span class="required-star" *ngIf="isCustomer()"> *</span>
+          </label>
+          <select
+            [(ngModel)]="customerAddress"
+            name="customer_address"
+            (change)="selectedLocationId = ''"
+            [class.input-error]="isCustomer() && !customerAddress.trim() && !selectedLocationId"
+          >
+            <option value="">-- Select your delivery city --</option>
+            <option *ngFor="let c of cities" [value]="c.city">
+              {{ c.city }}
+            </option>
+          </select>
+          <span class="field-required-hint" *ngIf="isCustomer() && !customerAddress.trim() && !selectedLocationId">
+            ⚠️ Please select your delivery city
+          </span>
+          <span class="location-hint" *ngIf="customerAddress.trim()">
+            ✅ Nearest warehouse with stock will be auto-assigned
           </span>
         </div>
 
@@ -110,7 +132,11 @@
 
         <div class="form-actions">
           <button class="btn-cancel-form" (click)="resetForm()">Cancel</button>
-          <button class="btn-primary" (click)="placeOrder()" [disabled]="isPlacing">
+          <button
+            class="btn-primary"
+            (click)="placeOrder()"
+            [disabled]="isPlacing || (isCustomer() && !customerAddress.trim() && !selectedLocationId)"
+          >
             {{ isPlacing ? 'Placing...' : 'Place Order' }}
           </button>
         </div>

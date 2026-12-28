@@ -42,13 +42,15 @@ export class Orders implements OnInit, OnDestroy {
   // Available products + warehouses (fetched from inventory)
   availableProducts: ProductOption[] = [];
   warehouses:        Warehouse[]     = [];
-  customerLocations: any[]           = [];   // customer zones for delivery dropdown
+  customerLocations: any[]           = [];   // existing customer locations
+  cities:            { city: string; latitude: number; longitude: number }[] = [];  // offline geocoding cities
   isLoadingProducts  = false;
 
   // Place order form
   showForm              = false;
   selectedWarehouseId   = '';
-  selectedLocationId    = '';   // delivery location
+  selectedLocationId    = '';   // existing delivery location
+  customerAddress       = '';   // new delivery address (auto-creates location)
   priority              = '0';
   formItems: { product_id: string; quantity: number; product_name: string; available: number }[] = [];
   isPlacing     = false;
@@ -158,6 +160,7 @@ export class Orders implements OnInit, OnDestroy {
     this.placeSuccess      = '';
     this.selectedWarehouseId = '';
     this.selectedLocationId  = '';
+    this.customerAddress     = '';
     this.formItems         = [];
     this.isLoadingProducts = true;
     this.cdr.detectChanges();
@@ -190,20 +193,25 @@ export class Orders implements OnInit, OnDestroy {
       }
     });
 
-    // Fetch customer delivery locations
-    this.routeService.getLocations().subscribe({
-      next: (locs) => {
-        // Sirf customer type locations dikhao
-        this.customerLocations = locs.filter(
-          l => l.location_type === 'customer'
-        );
+    // Fetch offline city list for delivery address dropdown
+    this.routeService.getCities().subscribe({
+      next: (c) => {
+        this.cities = c;
         this.cdr.detectChanges();
       },
       error: () => {
-        // locations nahi mile — form bina location ke bhi kaam karega
-        this.customerLocations = [];
+        this.cities = [];
         this.cdr.detectChanges();
       }
+    });
+
+    // Also fetch existing customer locations (previously placed orders)
+    this.routeService.getLocations().subscribe({
+      next: (locs) => {
+        this.customerLocations = locs.filter(l => l.location_type === 'customer');
+        this.cdr.detectChanges();
+      },
+      error: () => { this.customerLocations = []; }
     });
   }
 
@@ -246,6 +254,16 @@ export class Orders implements OnInit, OnDestroy {
   // Place Order
   // -------------------------------------------------
   placeOrder(): void {
+    // Customer ke liye delivery address mandatory hai
+    if (this.isCustomer()) {
+      const hasAddress = this.customerAddress.trim() || this.selectedLocationId;
+      if (!hasAddress) {
+        this.placeError = 'Delivery address is required. Please enter your delivery address.';
+        this.cdr.detectChanges();
+        return;
+      }
+    }
+
     for (const item of this.formItems) {
       if (!item.product_id) {
         this.placeError = 'Please select a product for each row.';
@@ -273,6 +291,7 @@ export class Orders implements OnInit, OnDestroy {
       idempotency_key:      `order_${Date.now()}`,
       warehouse_id:         undefined,
       delivery_location_id: this.selectedLocationId ? parseInt(this.selectedLocationId) : undefined,
+      customer_address:     this.customerAddress.trim() || undefined,
       priority:             parseInt(this.priority) || 0,
       items: this.formItems.map(i => ({
         product_id: parseInt(i.product_id),
@@ -298,9 +317,11 @@ export class Orders implements OnInit, OnDestroy {
     this.showForm            = false;
     this.selectedWarehouseId = '';
     this.selectedLocationId  = '';
+    this.customerAddress     = '';
     this.priority            = '0';
     this.formItems           = [];
     this.placeError          = '';
+    this.cities              = [];
     this.cdr.detectChanges();
   }
 

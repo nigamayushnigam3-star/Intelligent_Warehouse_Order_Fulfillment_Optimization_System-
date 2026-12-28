@@ -10,6 +10,7 @@ from app.schemas.warehouse import (
     WarehouseResponse
 )
 from app.api.dependencies import get_current_user, require_roles
+from app.services.location_service import create_warehouse_location
 
 router = APIRouter(
     prefix="/warehouses",
@@ -53,6 +54,11 @@ def create_warehouse(
     )
 
     db.add(warehouse)
+    db.flush()   # warehouse_id generate karo
+
+    # Auto-create a route location for this warehouse
+    create_warehouse_location(db, warehouse)
+
     db.commit()
     db.refresh(warehouse)
     return warehouse

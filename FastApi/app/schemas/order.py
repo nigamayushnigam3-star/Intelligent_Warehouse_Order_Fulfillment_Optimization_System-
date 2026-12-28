@@ -23,7 +23,8 @@ class OrderItemRequest(BaseModel):
 class OrderCreateRequest(BaseModel):
     idempotency_key:      str            = Field(min_length=1, max_length=150)
     warehouse_id:         Optional[int]  = Field(default=None, gt=0)
-    delivery_location_id: Optional[int]  = Field(default=None, gt=0)  # customer ki delivery location
+    delivery_location_id: Optional[int]  = Field(default=None, gt=0)  # existing location id
+    customer_address:     Optional[str]  = Field(default=None, description="Customer delivery address — auto-creates a route location")
     items:                list[OrderItemRequest] = Field(min_length=1)
     priority:             Optional[int]  = Field(default=0, ge=0)
 

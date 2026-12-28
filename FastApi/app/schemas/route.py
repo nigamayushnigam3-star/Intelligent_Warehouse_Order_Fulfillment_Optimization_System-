@@ -14,6 +14,7 @@ class LocationResponse(BaseModel):
     address:       Optional[str] = None
     latitude:      Optional[float] = None
     longitude:     Optional[float] = None
+    is_hidden:     bool = False
 
 
 # Single route edge
