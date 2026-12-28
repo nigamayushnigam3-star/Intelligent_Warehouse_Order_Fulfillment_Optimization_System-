@@ -5,7 +5,7 @@
   <div class="page-header">
     <div>
       <h1>🗺️ Route Graph</h1>
-      <p>Visualize warehouse delivery network. Find shortest paths and manage blocked routes.</p>
+      <p>Visualize warehouse delivery network. Find shortest paths and manage locations.</p>
     </div>
     <button class="btn-refresh" (click)="loadGraph()">🔄 Reload</button>
   </div>
@@ -23,7 +23,6 @@
     <div class="graph-card">
       <div class="graph-title">Route Network</div>
 
-      <!-- Legend -->
       <div class="legend">
         <span class="legend-item"><span class="dot warehouse"></span> Warehouse</span>
         <span class="legend-item"><span class="dot hub"></span> Hub</span>
@@ -33,66 +32,44 @@
         <span class="legend-item"><span class="line path"></span> Shortest Path</span>
       </div>
 
-      <!-- SVG Canvas -->
       <div class="svg-wrapper">
         <svg [attr.width]="svgWidth" [attr.height]="svgHeight" class="route-svg">
 
           <!-- EDGES -->
           <g *ngFor="let edge of svgEdges">
-            <!-- Edge line -->
             <line
               [attr.x1]="edge.x1" [attr.y1]="edge.y1"
               [attr.x2]="edge.x2" [attr.y2]="edge.y2"
               [attr.stroke]="getEdgeColor(edge)"
               [attr.stroke-width]="getEdgeWidth(edge)"
+              [attr.opacity]="edge.isPath ? 1 : 0.6"
               stroke-linecap="round"
             />
-            <!-- Distance label -->
             <text
-              [attr.x]="edge.midX"
-              [attr.y]="edge.midY - 6"
-              text-anchor="middle"
-              class="edge-label"
+              [attr.x]="edge.midX" [attr.y]="edge.midY - 5"
+              text-anchor="middle" class="edge-label"
               [class.path-label]="edge.isPath"
             >{{ edge.edge.distance }}km</text>
           </g>
 
           <!-- NODES -->
           <g *ngFor="let node of svgNodes" class="node-group">
-            <!-- Node circle -->
+            <circle *ngIf="isNodeInPath(node.location.location_id)"
+              [attr.cx]="node.x" [attr.cy]="node.y" r="36"
+              fill="none" stroke="#F59E0B" stroke-width="2" opacity="0.5"
+            />
             <circle
-              [attr.cx]="node.x"
-              [attr.cy]="node.y"
-              r="28"
-              [attr.fill]="isNodeInPath(node.location.location_id) ? '#F59E0B' : '#1E293B'"
-              [attr.stroke]="node.color"
+              [attr.cx]="node.x" [attr.cy]="node.y" r="22"
+              [attr.fill]="isNodeInPath(node.location.location_id) ? '#78350F' : '#1E293B'"
+              [attr.stroke]="isNodeInPath(node.location.location_id) ? '#F59E0B' : node.color"
               stroke-width="2.5"
             />
-
-            <!-- Node icon -->
-            <text
-              [attr.x]="node.x"
-              [attr.y]="node.y + 5"
-              text-anchor="middle"
-              font-size="16"
-            >{{ node.icon }}</text>
-
-            <!-- Node label below -->
-            <text
-              [attr.x]="node.x"
-              [attr.y]="node.y + 46"
-              text-anchor="middle"
-              class="node-label"
+            <text [attr.x]="node.x" [attr.y]="node.y + 5"
+              text-anchor="middle" font-size="14">{{ node.icon }}</text>
+            <text [attr.x]="node.x" [attr.y]="node.y + 38"
+              text-anchor="middle" class="node-label"
               [class.path-node-label]="isNodeInPath(node.location.location_id)"
             >{{ shortName(node.location.location_name) }}</text>
-
-            <!-- Location ID badge -->
-            <text
-              [attr.x]="node.x + 20"
-              [attr.y]="node.y - 18"
-              text-anchor="middle"
-              class="node-id"
-            >ID:{{ node.location.location_id }}</text>
           </g>
 
         </svg>
@@ -102,26 +79,28 @@
     <!-- RIGHT: Controls -->
     <div class="controls-col">
 
-      <!-- Shortest Path Finder -->
+      <!-- =============================================
+           SHORTEST PATH FINDER
+           ============================================= -->
       <div class="control-card">
         <h3>🔍 Find Shortest Path</h3>
 
         <div class="form-group">
-          <label>Source Location ID</label>
+          <label>Source Location</label>
           <select [(ngModel)]="sourceId" name="src">
             <option value="">Select source</option>
             <option *ngFor="let loc of locations" [value]="loc.location_id">
-              {{ loc.location_id }} — {{ loc.location_name }}
+              {{ typeIcon(loc.location_type) }} {{ loc.location_name }}
             </option>
           </select>
         </div>
 
         <div class="form-group">
-          <label>Destination Location ID</label>
+          <label>Destination Location</label>
           <select [(ngModel)]="destId" name="dst">
             <option value="">Select destination</option>
             <option *ngFor="let loc of locations" [value]="loc.location_id">
-              {{ loc.location_id }} — {{ loc.location_name }}
+              {{ typeIcon(loc.location_type) }} {{ loc.location_name }}
             </option>
           </select>
         </div>
@@ -139,25 +118,96 @@
             {{ pathResult.found ? '✅ Path Found' : '❌ No Path' }}
           </div>
           <p class="result-msg">{{ pathResult.message }}</p>
-
           <div class="path-steps" *ngIf="pathResult.found">
             <div class="path-step" *ngFor="let step of pathResult.path; let i = index">
               <span class="step-num">{{ i + 1 }}</span>
               <span class="step-name">{{ step.location_name }}</span>
               <span class="step-dist" *ngIf="i > 0">+{{ step.distance_from_prev }}km</span>
             </div>
-            <div class="path-total">
-              Total: <strong>{{ pathResult.total_distance }} km</strong>
-            </div>
+            <div class="path-total">Total: <strong>{{ pathResult.total_distance }} km</strong></div>
           </div>
         </div>
       </div>
 
-      <!-- Edge Management -->
+      <!-- =============================================
+           MANAGE LOCATIONS — Remove / Restore
+           ============================================= -->
+      <div class="control-card">
+        <div class="card-header-row">
+          <h3>📍 Manage Locations</h3>
+          <button class="btn-restore-toggle"
+            (click)="toggleRestorePanel()"
+            *ngIf="hiddenLocations.length > 0"
+          >
+            ♻️ Restore ({{ hiddenLocations.length }})
+          </button>
+        </div>
+        <p class="card-hint">
+          Click ✕ to remove a location from the route graph.
+          Warehouses and customer addresses with active orders are shown.
+        </p>
+
+        <!-- Active locations list with ✕ button -->
+        <div class="loc-list">
+          <div class="loc-item" *ngFor="let loc of locations">
+            <div class="loc-info">
+              <span class="loc-icon">{{ typeIcon(loc.location_type) }}</span>
+              <div class="loc-text">
+                <span class="loc-name">{{ loc.location_name }}</span>
+                <span class="loc-type-badge" [ngClass]="'type-' + loc.location_type">
+                  {{ loc.location_type }}
+                </span>
+              </div>
+            </div>
+            <button
+              class="btn-remove-loc"
+              [disabled]="isHideLoading"
+              (click)="hideLocation(loc)"
+              title="Remove from route graph"
+            >✕</button>
+          </div>
+
+          <div class="loc-empty" *ngIf="locations.length === 0">
+            No locations to show.
+          </div>
+        </div>
+
+        <!-- Restore panel — hidden locations -->
+        <div class="restore-panel" *ngIf="showRestorePanel && hiddenLocations.length > 0">
+          <div class="restore-title">♻️ Hidden Locations — Click to restore</div>
+          <div class="loc-list restore-list">
+            <div class="loc-item hidden-item" *ngFor="let loc of hiddenLocations">
+              <div class="loc-info">
+                <span class="loc-icon">{{ typeIcon(loc.location_type) }}</span>
+                <div class="loc-text">
+                  <span class="loc-name">{{ loc.location_name }}</span>
+                  <span class="loc-type-badge" [ngClass]="'type-' + loc.location_type">
+                    {{ loc.location_type }}
+                  </span>
+                </div>
+              </div>
+              <button
+                class="btn-restore-loc"
+                [disabled]="isHideLoading"
+                (click)="restoreLocation(loc)"
+                title="Restore to route graph"
+              >↩ Add</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- No hidden locations -->
+        <div class="no-hidden" *ngIf="showRestorePanel && hiddenLocations.length === 0">
+          No hidden locations to restore.
+        </div>
+      </div>
+
+      <!-- =============================================
+           MANAGE ROUTES (block/unblock edges)
+           ============================================= -->
       <div class="control-card">
         <h3>🚧 Manage Routes</h3>
         <p class="card-hint">Block a route to simulate road closure. Dijkstra will auto-reroute.</p>
-
         <div class="edge-list">
           <div class="edge-item" *ngFor="let edge of edges">
             <div class="edge-info">

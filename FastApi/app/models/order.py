@@ -1,5 +1,5 @@
 from sqlalchemy import (
-    Column, BigInteger, String, Integer, DateTime,
+    Column, BigInteger, String, Integer, DateTime, Text,
     ForeignKey, UniqueConstraint, text
 )
 
@@ -46,6 +46,19 @@ class Order(Base):
     idempotency_key = Column(
         String(150),
         unique=True
+    )
+
+    # Delivery location in route graph (auto-created from customer_address)
+    delivery_location_id = Column(
+        BigInteger,
+        ForeignKey("locations.location_id"),
+        nullable=True
+    )
+
+    # Customer-provided delivery address (used to auto-create route location)
+    customer_address = Column(
+        Text,
+        nullable=True
     )
 
     created_at = Column(

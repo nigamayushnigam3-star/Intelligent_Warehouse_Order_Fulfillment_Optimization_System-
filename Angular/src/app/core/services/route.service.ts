@@ -1,15 +1,6 @@
 // =============================================
 // ROUTE SERVICE
 // =============================================
-// Backend se locations, edges aur shortest path
-// fetch karta hai.
-//
-// APIs:
-//   GET  /routes/locations       → Saari locations
-//   GET  /routes/edges           → Saare connections
-//   POST /routes/shortest-path   → Dijkstra result
-//   POST /routes/multi-stop      → Multi-stop result
-// =============================================
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -21,11 +12,12 @@ export interface RouteLocation {
   location_name: string;
   location_type: string;   // warehouse / hub / customer / routing_point
   address:       string;
-  latitude:      number;
-  longitude:     number;
+  latitude:      number | null;
+  longitude:     number | null;
+  is_hidden:     boolean;
 }
 
-// Route edge (connection between 2 locations)
+// Route edge
 export interface RouteEdge {
   edge_id:                 number;
   source_location_id:      number;
@@ -71,8 +63,24 @@ export class RouteService {
     return this.http.get<RouteLocation[]>(`${this.api}/locations`);
   }
 
+  getHiddenLocations(): Observable<RouteLocation[]> {
+    return this.http.get<RouteLocation[]>(`${this.api}/locations/hidden`);
+  }
+
+  hideLocation(locationId: number): Observable<RouteLocation> {
+    return this.http.patch<RouteLocation>(`${this.api}/locations/${locationId}/hide`, {});
+  }
+
+  restoreLocation(locationId: number): Observable<RouteLocation> {
+    return this.http.patch<RouteLocation>(`${this.api}/locations/${locationId}/restore`, {});
+  }
+
   getEdges(): Observable<RouteEdge[]> {
     return this.http.get<RouteEdge[]>(`${this.api}/edges`);
+  }
+
+  getCities(): Observable<{ city: string; latitude: number; longitude: number }[]> {
+    return this.http.get<{ city: string; latitude: number; longitude: number }[]>(`${this.api}/cities`);
   }
 
   getShortestPath(sourceId: number, destId: number): Observable<ShortestPathResult> {

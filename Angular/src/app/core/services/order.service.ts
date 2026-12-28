@@ -27,7 +27,8 @@ export interface OrderItem {
 export interface CreateOrderRequest {
   idempotency_key: string;   // unique key — duplicate orders rokti hai
   warehouse_id?:          number;
-  delivery_location_id?:  number;   // customer ki delivery location
+  delivery_location_id?:  number;   // existing customer location id
+  customer_address?:      string;   // new address — auto-creates a route location
   items:                  OrderItem[];
   priority:               number;
 }

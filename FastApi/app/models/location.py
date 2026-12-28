@@ -1,6 +1,6 @@
 from sqlalchemy import (
     Column, BigInteger, String, Text, DateTime,
-    Numeric, ForeignKey, CheckConstraint, text
+    Numeric, ForeignKey, CheckConstraint, Boolean, text
 )
 
 from app.db.base import Base
@@ -17,42 +17,12 @@ class Location(Base):
         ),
     )
 
-    location_id = Column(
-        BigInteger,
-        primary_key=True,
-        autoincrement=True
-    )
-
-    tenant_id = Column(
-        BigInteger,
-        ForeignKey("tenants.tenant_id"),
-        nullable=False
-    )
-
-    location_name = Column(
-        String(150),
-        nullable=False
-    )
-
-    address = Column(
-        Text
-    )
-
-    latitude = Column(
-        Numeric(10, 7)
-    )
-
-    longitude = Column(
-        Numeric(10, 7)
-    )
-
-    location_type = Column(
-        String(30),
-        nullable=False
-    )
-
-    created_at = Column(
-        DateTime,
-        nullable=False,
-        server_default=text("CURRENT_TIMESTAMP")
-    )
+    location_id = Column(BigInteger, primary_key=True, autoincrement=True)
+    tenant_id   = Column(BigInteger, ForeignKey("tenants.tenant_id"), nullable=False)
+    location_name = Column(String(150), nullable=False)
+    address     = Column(Text)
+    latitude    = Column(Numeric(10, 7))
+    longitude   = Column(Numeric(10, 7))
+    location_type = Column(String(30), nullable=False)
+    is_hidden   = Column(Boolean, nullable=False, server_default=text("FALSE"))
+    created_at  = Column(DateTime, nullable=False, server_default=text("CURRENT_TIMESTAMP"))

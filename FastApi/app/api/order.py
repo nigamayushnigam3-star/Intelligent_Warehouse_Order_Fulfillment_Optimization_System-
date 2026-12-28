@@ -35,6 +35,18 @@ def place_order(
         require_roles("Customer", "Admin")
     )
 ):
+    # Customer ke liye delivery address mandatory hai
+    if "Customer" in current_user.roles:
+        address_given = (
+            (data.customer_address and data.customer_address.strip()) or
+            data.delivery_location_id
+        )
+        if not address_given:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Delivery address is required. Please enter your delivery address."
+            )
+
     try:
         order = create_order(
             db=db,
@@ -43,6 +55,7 @@ def place_order(
             warehouse_id=data.warehouse_id,
             idempotency_key=data.idempotency_key,
             delivery_location_id=data.delivery_location_id,
+            customer_address=data.customer_address,
             items=[
                 {"product_id": item.product_id, "quantity": item.quantity}
                 for item in data.items

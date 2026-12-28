@@ -18,6 +18,7 @@ from app.models.product import Product
 from app.models.warehouse import Warehouse
 from app.models.reservation import Reservation
 from app.models.inventory import Inventory
+from app.models.location import Location
 
 
 
@@ -61,11 +62,13 @@ def create_order(
     warehouse_id: int | None,
     idempotency_key: str,
     items: list[dict],
-    delivery_location_id: int | None = None,  # customer ki delivery location
+    delivery_location_id: int | None = None,
+    customer_address: str | None = None,
     priority: int = 0
 ) -> Order:
     """
     Create a new order with idempotency protection.
+    If customer_address is provided → auto-create a route location.
     If warehouse_id is None → auto-assign using Greedy Allocation.
     """
 
@@ -99,10 +102,60 @@ def create_order(
 
     price_map = {p.product_id: p.unit_price for p in products}
 
+    # STEP 2b: Auto-create customer location if address provided
+    # tenant_id may be None for customers — resolve it after warehouse selection
+    if customer_address and not delivery_location_id:
+        from app.services.location_service import create_customer_location
+        from app.models.user import User as UserModel
+        customer_user = db.query(UserModel).filter(
+            UserModel.user_id == user_id
+        ).first()
+        customer_name = customer_user.name if customer_user else f"Customer #{user_id}"
+
+        # For null-tenant customers: find the best warehouse first,
+        # then use that warehouse's tenant_id for the location
+        location_tenant_id = tenant_id
+        if location_tenant_id is None:
+            # Pre-run warehouse selection to discover the tenant
+            from app.services.smart_allocation_service import find_best_warehouse as _find_wh
+            temp_wh_id = _find_wh(
+                db=db,
+                tenant_id=None,
+                delivery_location_id=0,       # 0 = no existing location yet
+                items=items,
+                customer_address_str=customer_address
+            )
+            if temp_wh_id is not None:
+                temp_wh = db.query(Warehouse).filter(
+                    Warehouse.warehouse_id == temp_wh_id
+                ).first()
+                location_tenant_id = temp_wh.tenant_id if temp_wh else None
+
+        if location_tenant_id is None:
+            raise ValueError(
+                "No warehouse has sufficient stock for your order. "
+                "Please try again later."
+            )
+
+        loc = create_customer_location(
+            db=db,
+            tenant_id=location_tenant_id,
+            customer_name=customer_name,
+            customer_address=customer_address
+        )
+        delivery_location_id = loc.location_id
+        # Update tenant_id so warehouse search is scoped correctly
+        if tenant_id is None:
+            tenant_id = location_tenant_id
+
+        # Ensure edges are connected — in-transaction, before final commit
+        # (The .isnot(None) fix ensures warehouse locations are found correctly)
+        from app.services.location_service import _connect_customer_to_warehouses
+        _connect_customer_to_warehouses(db, loc)
+
     # STEP 3: Auto-allocate warehouse if not provided
     if warehouse_id is None:
         if delivery_location_id is not None:
-            # Smart allocation: Dijkstra + Greedy
             from app.services.smart_allocation_service import find_best_warehouse
             warehouse_id = find_best_warehouse(
                 db=db,
@@ -111,7 +164,6 @@ def create_order(
                 items=items
             )
         else:
-            # Greedy only (no location provided)
             warehouse_id = _auto_select_warehouse(db, tenant_id, items, product_ids)
 
         if warehouse_id is None:
@@ -120,7 +172,6 @@ def create_order(
                 "Please try again later."
             )
     else:
-        # Manual warehouse — validate it
         if tenant_id is None:
             warehouse = db.query(Warehouse).filter(
                 Warehouse.warehouse_id == warehouse_id,
@@ -135,6 +186,7 @@ def create_order(
             raise ValueError("Warehouse not found or not active")
         if warehouse.status != "active":
             raise ValueError("Warehouse is not active")
+
     # STEP 4: Order create karo
     new_order = Order(
         user_id=user_id,
@@ -142,12 +194,13 @@ def create_order(
         status="pending",
         priority=priority,
         idempotency_key=idempotency_key,
+        delivery_location_id=delivery_location_id,
+        customer_address=customer_address,
         updated_at=datetime.now(timezone.utc)
     )
     db.add(new_order)
-    db.flush()   # order_id generate karo
+    db.flush()
 
-  
     for item in items:
         order_item = OrderItem(
             order_id=new_order.order_id,
@@ -157,7 +210,6 @@ def create_order(
         )
         db.add(order_item)
 
-  
     _log_event(
         db,
         new_order.order_id,
@@ -168,7 +220,6 @@ def create_order(
     db.commit()
     db.refresh(new_order)
 
-    # Broadcast new order event
     _broadcast_order_event(
         order_id=new_order.order_id,
         status="pending",
@@ -228,6 +279,13 @@ def update_order_status(
 
     if new_status == "cancelled":
         _release_stock(db, order_id)
+        # Customer address bhi remove karo agar koi aur active order nahi
+        from app.services.location_service import remove_customer_location_if_delivered
+        remove_customer_location_if_delivered(db, order)
+
+    if new_status == "delivered":
+        from app.services.location_service import remove_customer_location_if_delivered
+        remove_customer_location_if_delivered(db, order)
 
     db.commit()
     db.refresh(order)

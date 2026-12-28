@@ -67,9 +67,15 @@ def find_shortest_path(
     # -------------------------------------------
     # STEP 2: Graph build karo DB se
     # Adjacency list: {node_id: [(neighbor_id, distance)]}
+    # Only edges whose source location belongs to this tenant
     # -------------------------------------------
+    tenant_location_ids = db.query(Location.location_id).filter(
+        Location.tenant_id == tenant_id
+    ).subquery()
+
     edges = db.query(RouteEdge).filter(
-        RouteEdge.is_blocked == False
+        RouteEdge.is_blocked == False,
+        RouteEdge.source_location_id.in_(tenant_location_ids)
     ).all()
 
     # Location names cache
@@ -191,12 +197,42 @@ def find_shortest_path(
 
 
 def get_all_locations(db: Session, tenant_id: int):
-    """Saari locations return karo."""
-    return db.query(Location).filter(
-        Location.tenant_id == tenant_id
+    """
+    Locations return karo with this rule:
+    - warehouse / hub / routing_point: ALWAYS returned (unless hidden)
+    - customer: only if they have at least one order
+      that is NOT delivered and NOT cancelled, AND not hidden
+    """
+    from app.models.order import Order
+
+    # All non-customer locations for this tenant (not hidden)
+    base_locs = db.query(Location).filter(
+        Location.tenant_id    == tenant_id,
+        Location.location_type != "customer",
+        Location.is_hidden    == False
     ).all()
 
+    # Customer locations with an active order (not hidden)
+    active_loc_ids_query = db.query(Order.delivery_location_id).filter(
+        Order.delivery_location_id.isnot(None),
+        Order.status.notin_(["delivered", "cancelled"])
+    ).distinct()
 
-def get_all_edges(db: Session):
-    """Saare route edges return karo."""
-    return db.query(RouteEdge).all()
+    active_customer_locs = db.query(Location).filter(
+        Location.tenant_id     == tenant_id,
+        Location.location_type == "customer",
+        Location.location_id.in_(active_loc_ids_query),
+        Location.is_hidden     == False
+    ).all()
+
+    return base_locs + active_customer_locs
+
+
+def get_all_edges(db: Session, tenant_id: int):
+    """Tenant ke route edges return karo."""
+    tenant_location_ids = db.query(Location.location_id).filter(
+        Location.tenant_id == tenant_id
+    ).subquery()
+    return db.query(RouteEdge).filter(
+        RouteEdge.source_location_id.in_(tenant_location_ids)
+    ).all()
